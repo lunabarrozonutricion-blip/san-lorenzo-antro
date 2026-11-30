@@ -24,6 +24,7 @@ import { Route as HidratacionRouteImport } from './routes/hidratacion'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InformeAnualRouteImport } from './routes/informe-anual'
 import { Route as InformeAnualIndividualRouteImport } from './routes/informe-anual-individual'
+import { Route as InformeIndividualInvitadosRouteImport } from './routes/informe-individual-invitados'
 import { Route as InformeAnualInvitadosRouteImport } from './routes/informe-anual-invitados'
 import { Route as InformesRouteImport } from './routes/informes'
 import { Route as IntercambiosRouteImport } from './routes/intercambios'
@@ -111,6 +112,11 @@ const InformeAnualIndividualRoute = InformeAnualIndividualRouteImport.update({
   path: '/informe-anual-individual',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InformeIndividualInvitadosRoute = InformeIndividualInvitadosRouteImport.update({
+  id: '/informe-individual-invitados',
+  path: '/informe-individual-invitados',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InformeAnualInvitadosRoute = InformeAnualInvitadosRouteImport.update({
   id: '/informe-anual-invitados',
   path: '/informe-anual-invitados',
@@ -183,6 +189,7 @@ export interface FileRoutesByFullPath {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -270,6 +279,7 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
+    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
+    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
+    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -355,6 +367,7 @@ export interface RootRouteChildren {
   HistorialRoute: typeof HistorialRoute
   InformeAnualRoute: typeof InformeAnualRoute
   InformeAnualIndividualRoute: typeof InformeAnualIndividualRoute
+  InformeIndividualInvitadosRoute: typeof InformeIndividualInvitadosRoute
   InformeAnualInvitadosRoute: typeof InformeAnualInvitadosRoute
   InformesRoute: typeof InformesRoute
   IntercambiosRoute: typeof IntercambiosRoute
@@ -475,6 +488,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InformeAnualIndividualRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/informe-individual-invitados': {
+      id: '/informe-individual-invitados'
+      path: '/informe-individual-invitados'
+      fullPath: '/informe-individual-invitados'
+      preLoaderRoute: typeof InformeIndividualInvitadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/informe-anual-invitados': {
       id: '/informe-anual-invitados'
       path: '/informe-anual-invitados'
@@ -571,6 +591,7 @@ const rootRouteChildren: RootRouteChildren = {
   HistorialRoute: HistorialRoute,
   InformeAnualRoute: InformeAnualRoute,
   InformeAnualIndividualRoute: InformeAnualIndividualRoute,
+  InformeIndividualInvitadosRoute: InformeIndividualInvitadosRoute,
   InformeAnualInvitadosRoute: InformeAnualInvitadosRoute,
   InformesRoute: InformesRoute,
   IntercambiosRoute: IntercambiosRoute,
