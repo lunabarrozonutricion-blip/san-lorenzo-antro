@@ -296,7 +296,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
       </section>
       <PlayerNutritionNotes key={playerId} playerId={playerId} playerName={player.name} includeInPrint={printSelection.balance} onSaved={()=>setNotesVersion(v=>v+1)} />
       <div className="no-print">
-        <PlayerAnnualTargets key={playerId} playerId={playerId} />
+        {!shared && <PlayerAnnualTargets key={playerId} playerId={playerId} />}
       </div>
     </div>}
   </Layout>;
