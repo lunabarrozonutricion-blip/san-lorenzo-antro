@@ -273,7 +273,9 @@ function RootComponent() {
     pathname === "/guia-intercambios" ||
     pathname === "/guia-intercambios/" ||
     pathname === "/informe-anual-invitados" ||
-    pathname === "/informe-anual-invitados/";
+    pathname === "/informe-anual-invitados/" ||
+    pathname === "/informe-individual-invitados" ||
+    pathname === "/informe-individual-invitados/";
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) {

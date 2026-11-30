@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Printer, Share2 } from "lucide-react";
+import { Link2, Printer, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { buildIndividualPdf } from "@/lib/individual-pdf";
 import { shareFile } from "@/lib/share-file";
 import { AppLayout } from "@/components/app-layout";
@@ -9,7 +10,8 @@ import { PlayerAnnualTargets } from "@/components/player-annual-targets";
 import { ClientOnly } from "@/components/client-only";
 import { PlayerNav } from "@/components/player-nav";
 import { Button } from "@/components/ui/button";
-import { usePlayers, useControls, useWeightRecords, useFullAnthropometries, useHydrationTests } from "@/lib/hooks";
+import { useReportPlayers, useReportControls, useReportWeights, useReportFull, useReportHydration, useSharedIndividual } from "@/lib/shared-individual-report";
+import type { ReactNode } from "react";
 import { metricValue } from "@/lib/calc";
 import { supabase } from "@/lib/supabase";
 type Note = { category: string; note_date: string; content: string; season: number };
@@ -21,10 +23,17 @@ const fmt = (v: number | null | undefined, unit = "") => v == null ? "Sin datos"
 const dateFmt = (s: string) => s.split("-").reverse().join("/");
 const printOptions = [["summary","Resumen de evaluaciones",false],["sum6","Evolución Sum6 y gráfico",true],["sum6Details","Detalle de controles antropométricos",false],["weight","Evolución del peso",true],["weightDetails","Todos los pesajes",false],["composition","IMO, masa muscular y adiposa",true],["hydration","Monitoreo de hidratación",true],["hydrationDetails","Todos los tests de hidratación",false],["balance","Balance nutricional individual",true]] as const;
 type PrintKey = typeof printOptions[number][0];
+function SharedShell({title,subtitle,actions,children}:{title:string;subtitle:string;actions:ReactNode;children:ReactNode}){
+  return <div className="min-h-screen bg-background px-3 py-6 sm:px-6"><div className="mx-auto max-w-6xl"><div className="no-print mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-[#8D1731]">San Lorenzo · Fútbol Femenino</p><h1 className="text-2xl font-bold text-[#0B234A]">{title}</h1><p className="text-sm text-muted-foreground">{subtitle}</p></div><div className="flex flex-wrap gap-2">{actions}</div></div>{children}</div></div>;
+}
 function IndividualReport() {
   const search = Route.useSearch();
-  const players = usePlayers();
-  const [playerId, setPlayerId] = useState<number | null>(search.player ?? null);
+  return <IndividualReportView initialPlayer={search.player ?? null} />;
+}
+export function IndividualReportView({ initialPlayer = null, sharedActions }: { initialPlayer?: number | null; sharedActions?: ReactNode }) {
+  const shared = useSharedIndividual();
+  const players = useReportPlayers();
+  const [playerId, setPlayerId] = useState<number | null>(initialPlayer);
   const [notes,setNotes] = useState<Note[]>([]);
   const [notesVersion,setNotesVersion] = useState(0);
   const [shareBusy,setShareBusy] = useState(false);
@@ -38,13 +47,14 @@ function IndividualReport() {
   const [showHydrationDetails,setShowHydrationDetails] = useState(false);
   useEffect(() => { if (playerId == null && players?.length) setPlayerId(players[0].id ?? null); },[players,playerId]);
   const player = players?.find(p => p.id === playerId);
-  const controls = useControls(playerId);
-  const weights = useWeightRecords(playerId);
-  const full = useFullAnthropometries(playerId);
-  const hydration = useHydrationTests();
+  const controls = useReportControls(playerId);
+  const weights = useReportWeights(playerId);
+  const full = useReportFull(playerId);
+  const hydration = useReportHydration();
   useEffect(() => {
     let active = true;
     setNotes([]);
+    if (shared) { setNotes(shared.notes.filter(n=>n.player_id===playerId)); return; }
     if (!supabase || playerId == null) return;
     void (async () => {
       const {data:{user}} = await supabase.auth.getUser();
@@ -53,7 +63,7 @@ function IndividualReport() {
       if(active) setNotes((data ?? []) as Note[]);
     })();
     return () => { active=false; };
-  },[playerId,notesVersion]);
+  },[playerId,notesVersion,shared]);
   const yearControls = useMemo(() => (controls ?? []).filter(c => c.date.startsWith("2026")).sort((a,b)=>a.date.localeCompare(b.date)),[controls]);
   const sum6 = yearControls.map(c=>({date:c.date,value:metricValue(c,"sum6")})).filter((v):v is {date:string;value:number}=>v.value!=null);
   const monthNames = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -98,7 +108,14 @@ function IndividualReport() {
     try {const result=await shareFile({blob:preparedPdf,fileName:preparedPdf.name,title:"Informe nutricional individual 2026"});if(result.status==="unsupported")setShareMessage(result.message);}
     catch {setShareMessage("No se pudo compartir el PDF.");}
   };
-  return <AppLayout title="Informe Anual Nutricional Individual" subtitle="Temporada 2026 · Uso profesional privado" actions={<><Button className="no-print" variant="outline" onClick={()=>setPrintSettings(v=>!v)}><Printer className="mr-2 h-4 w-4"/>Imprimir / PDF</Button><Button className="no-print" variant="outline" onClick={()=>setPrintSettings(true)}><Share2 className="mr-2 h-4 w-4"/>Compartir por WhatsApp</Button></>}>
+  const Layout = shared ? SharedShell : AppLayout;
+  const copySharedLink = async () => {
+    const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+    if (!user) { toast.error("Iniciá sesión para copiar el enlace."); return; }
+    await navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${user.id}`);
+    toast.success("Enlace del informe individual copiado. Usa la misma clave que el informe grupal.");
+  };
+  return <Layout title="Informe Anual Nutricional Individual" subtitle={shared?"Temporada 2026 · Acceso compartido de solo lectura":"Temporada 2026 · Uso profesional privado"} actions={<>{sharedActions}{!shared&&<Button className="no-print" variant="outline" onClick={()=>void copySharedLink()}><Link2 className="mr-2 h-4 w-4"/>Copiar enlace compartido</Button>}<Button className="no-print" variant="outline" onClick={()=>setPrintSettings(v=>!v)}><Printer className="mr-2 h-4 w-4"/>Imprimir / PDF</Button><Button className="no-print" variant="outline" onClick={()=>setPrintSettings(true)}><Share2 className="mr-2 h-4 w-4"/>Compartir por WhatsApp</Button></>}>
     {printSettings && <div className="no-print mb-5 rounded-xl border bg-white p-4">
       <h3 className="mb-3 font-semibold">Seleccionar secciones para imprimir / PDF</h3>
       <div className="grid gap-2 sm:grid-cols-2">{printOptions.map(([key,label])=><label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={printSelection[key]} onChange={e=>setPrintSelection(v=>({...v,[key]:e.target.checked}))}/>{label}</label>)}</div>
@@ -125,7 +142,7 @@ function IndividualReport() {
         {(players ?? []).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
     </div>
-    <div className="no-print">{playerId != null && <PlayerNav playerId={playerId} playerName={player?.name} current="informe-anual-individual" />}</div>
+    <div className="no-print">{!shared && playerId != null && <PlayerNav playerId={playerId} playerName={player?.name} current="informe-anual-individual" />}</div>
     {!player ? <p>Seleccioná una jugadora para visualizar su informe.</p> : <div key={playerId} className="individual-report space-y-5 rounded-2xl bg-gradient-to-b from-[#EFF3FA] via-[#F7F0F2] to-[#EFF4F6] p-3 sm:p-5">
       <header className="rounded-xl bg-gradient-to-r from-[#0B234A] via-[#152E58] to-[#8D1731] p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/75">Club Atlético San Lorenzo de Almagro · Fútbol Femenino</p>
@@ -282,5 +299,5 @@ function IndividualReport() {
         <PlayerAnnualTargets key={playerId} playerId={playerId} />
       </div>
     </div>}
-  </AppLayout>;
+  </Layout>;
 }

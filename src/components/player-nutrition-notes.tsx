@@ -3,6 +3,7 @@ import { Save, NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
+import { useSharedIndividual } from "@/lib/shared-individual-report";
 
 type Note = { id: number; category: "seguimiento" | "balance" | "proyeccion"; note_date: string; content: string; season: number };
 const currentSeason = 2026;
@@ -13,11 +14,19 @@ export function PlayerNutritionNotes({ playerId, playerName, includeInPrint = fa
   const [balance, setBalance] = useState("");
   const request = useRef(0);
   const [loadFailed, setLoadFailed] = useState(false);
+  const shared = useSharedIndividual();
   async function load() {
     const token = ++request.current;
     setLoadFailed(false);
     setNotes([]);
     setBalance("");
+    if (shared) {
+      const all = shared.notes.filter(n => n.player_id === playerId).sort((a, b) => b.note_date.localeCompare(a.note_date) || b.id - a.id) as Note[];
+      setNotes(all);
+      setBalance(all.find(n => n.category === "balance" && n.season === currentSeason)?.content ?? "");
+      setLoading(false);
+      return;
+    }
     if (!supabase) { setLoadFailed(true); setLoading(false); return; }
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
@@ -35,8 +44,9 @@ export function PlayerNutritionNotes({ playerId, playerName, includeInPrint = fa
     }
     setLoading(false);
   }
-  useEffect(() => { void load(); return () => { request.current++; }; }, [playerId]);
+  useEffect(() => { void load(); return () => { request.current++; }; }, [playerId, shared]);
   async function save(category: Note["category"], content: string) {
+    if (shared) return;
     if (!supabase) { toast.error("No hay conexión a la base de datos"); return; }
     if (loading || loadFailed || saving) return;
     if (!content.trim()) { toast.error("Escribí una observación antes de guardar"); return; }
@@ -66,8 +76,8 @@ export function PlayerNutritionNotes({ playerId, playerName, includeInPrint = fa
         <div className="space-y-3">
           {loading && <p className="text-sm text-muted-foreground">Cargando balance de la jugadora...</p>}
           {loadFailed && <Button type="button" onClick={() => void load()}>Reintentar carga</Button>}
-          <textarea key={playerId} id={`balance-${playerId}`} name={`balance-${playerId}`} autoComplete="off" disabled={loading || loadFailed || saving} rows={5} value={balance} onChange={e => setBalance(e.target.value)} placeholder="Balance de la evolución antropométrica, hábitos, objetivos alcanzados y aspectos pendientes..." className="w-full rounded-md border border-input bg-background p-3 text-sm" />
-          <Button type="button" disabled={loading || loadFailed || saving || !balance.trim()} onClick={() => void save("balance", balance)}><Save className="mr-2 h-4 w-4" />Guardar balance</Button>
+          {shared ? <p className="min-h-24 whitespace-pre-wrap rounded-md border border-input bg-background p-3 text-sm">{balance || "Pendiente de completar."}</p> : <><textarea key={playerId} id={`balance-${playerId}`} name={`balance-${playerId}`} autoComplete="off" disabled={loading || loadFailed || saving} rows={5} value={balance} onChange={e => setBalance(e.target.value)} placeholder="Balance de la evolución antropométrica, hábitos, objetivos alcanzados y aspectos pendientes..." className="w-full rounded-md border border-input bg-background p-3 text-sm" />
+          <Button type="button" disabled={loading || loadFailed || saving || !balance.trim()} onClick={() => void save("balance", balance)}><Save className="mr-2 h-4 w-4" />Guardar balance</Button></>}
         </div>
         {history.length > 0 && <details className="rounded-lg border border-border bg-muted/20 p-3"><summary className="cursor-pointer text-sm font-medium">Ver observaciones anteriores ({history.length})</summary><div className="mt-3 space-y-3">{history.map(note => <div key={note.id} className="border-l-2 border-[#8D1731] pl-3"><p className="text-xs text-muted-foreground">{note.note_date.split("-").reverse().join("/")}</p><p className="whitespace-pre-wrap text-sm">{note.content}</p></div>)}</div></details>}
 

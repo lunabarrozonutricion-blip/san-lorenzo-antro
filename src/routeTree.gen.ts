@@ -23,6 +23,7 @@ import { Route as GuiaIntercambiosRouteImport } from './routes/guia-intercambios
 import { Route as HidratacionRouteImport } from './routes/hidratacion'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InformeAnualRouteImport } from './routes/informe-anual'
+import { Route as InformeAnualIndividualRouteImport } from './routes/informe-anual-individual'
 import { Route as InformeAnualInvitadosRouteImport } from './routes/informe-anual-invitados'
 import { Route as InformesRouteImport } from './routes/informes'
 import { Route as IntercambiosRouteImport } from './routes/intercambios'
@@ -105,6 +106,11 @@ const InformeAnualRoute = InformeAnualRouteImport.update({
   path: '/informe-anual',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InformeAnualIndividualRoute = InformeAnualIndividualRouteImport.update({
+  id: '/informe-anual-individual',
+  path: '/informe-anual-individual',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InformeAnualInvitadosRoute = InformeAnualInvitadosRouteImport.update({
   id: '/informe-anual-invitados',
   path: '/informe-anual-invitados',
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/hidratacion': typeof HidratacionRoute
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
+  '/informe-anual-individual': typeof InformeAnualIndividualRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/hidratacion': typeof HidratacionRoute
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
+  '/informe-anual-individual': typeof InformeAnualIndividualRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/hidratacion': typeof HidratacionRoute
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
+  '/informe-anual-individual': typeof InformeAnualIndividualRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/hidratacion'
     | '/historial'
     | '/informe-anual'
+    | '/informe-anual-individual'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -287,6 +297,7 @@ export interface FileRouteTypes {
     | '/hidratacion'
     | '/historial'
     | '/informe-anual'
+    | '/informe-anual-individual'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -314,6 +325,7 @@ export interface FileRouteTypes {
     | '/hidratacion'
     | '/historial'
     | '/informe-anual'
+    | '/informe-anual-individual'
     | '/informe-anual-invitados'
     | '/informes'
     | '/intercambios'
@@ -342,6 +354,7 @@ export interface RootRouteChildren {
   HidratacionRoute: typeof HidratacionRoute
   HistorialRoute: typeof HistorialRoute
   InformeAnualRoute: typeof InformeAnualRoute
+  InformeAnualIndividualRoute: typeof InformeAnualIndividualRoute
   InformeAnualInvitadosRoute: typeof InformeAnualInvitadosRoute
   InformesRoute: typeof InformesRoute
   IntercambiosRoute: typeof IntercambiosRoute
@@ -448,18 +461,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistorialRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/informe-anual-invitados': {
-      id: '/informe-anual-invitados'
-      path: '/informe-anual-invitados'
-      fullPath: '/informe-anual-invitados'
-      preLoaderRoute: typeof InformeAnualInvitadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/informe-anual': {
       id: '/informe-anual'
       path: '/informe-anual'
       fullPath: '/informe-anual'
       preLoaderRoute: typeof InformeAnualRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informe-anual-individual': {
+      id: '/informe-anual-individual'
+      path: '/informe-anual-individual'
+      fullPath: '/informe-anual-individual'
+      preLoaderRoute: typeof InformeAnualIndividualRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informe-anual-invitados': {
+      id: '/informe-anual-invitados'
+      path: '/informe-anual-invitados'
+      fullPath: '/informe-anual-invitados'
+      preLoaderRoute: typeof InformeAnualInvitadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/informes': {
@@ -550,6 +570,7 @@ const rootRouteChildren: RootRouteChildren = {
   HidratacionRoute: HidratacionRoute,
   HistorialRoute: HistorialRoute,
   InformeAnualRoute: InformeAnualRoute,
+  InformeAnualIndividualRoute: InformeAnualIndividualRoute,
   InformeAnualInvitadosRoute: InformeAnualInvitadosRoute,
   InformesRoute: InformesRoute,
   IntercambiosRoute: IntercambiosRoute,
