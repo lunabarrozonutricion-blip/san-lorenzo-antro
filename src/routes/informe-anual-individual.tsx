@@ -254,15 +254,20 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
               <svg viewBox={"0 0 855 "+sum6Height} role="img" aria-label="Gráfico de evolución de Sum6 con antecedentes de 2025, controles de 2026 y referencias de 70 y 60 mm" className="block w-full min-w-[855px]" style={{height:sum6Height}} preserveAspectRatio="xMidYMid meet">
                 {sum6Ticks.map(value=><g key={value}><line x1="30" x2="676" y1={sum6Y(value)} y2={sum6Y(value)} stroke="#CBD8E8" strokeDasharray="4 5"/><text x="24" y={sum6Y(value)} dominantBaseline="middle" textAnchor="end" fontSize="10" fill="#526A89">{value}</text></g>)}
                 {[{value:70,color:"#16A34A",label:"70 mm · Mínimo esperado",width:2.5},{value:60,color:"#007A29",label:"60 mm · Nivel óptimo",width:3}].map(ref=><g key={ref.value}><line x1="30" x2="676" y1={sum6Y(ref.value)} y2={sum6Y(ref.value)} stroke={ref.color} strokeWidth={ref.width} strokeDasharray="7 4"/><text x="684" y={sum6Y(ref.value)} dominantBaseline="middle" fontSize="11" fontWeight="700" fill={ref.color}>{ref.label}</text></g>)}
-                {historicPoints.length>0 && sum6.length>0 && <line x1={34+historicPoints.length*632/(chartSum6.length-1)} x2={34+historicPoints.length*632/(chartSum6.length-1)} y1="20" y2={sum6Bottom+8} stroke="#607797" strokeWidth="1.5" strokeDasharray="6 5" />}
-                <polyline fill="none" stroke="#8D1731" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                  points={chartSum6.map((v,i)=>`${34+i*632/(chartSum6.length-1)},${sum6Y(v.value)}`).join(" ")} />
+                {historicPoints.length>0 && sum6.length>0 && <g>
+                  <line x1={34+historicPoints.length*632/(chartSum6.length-1)} x2={34+historicPoints.length*632/(chartSum6.length-1)} y1="20" y2={sum6Bottom+8} stroke="#202020" strokeWidth="1.5" strokeDasharray="6 5" />
+                  <text x={34+historicPoints.length*632/(chartSum6.length-1)} y="13" textAnchor="middle" fontSize="11" fontWeight="700" fill="#202020">Inicio</text>
+                </g>}
+                {historicPoints.length>1 && <polyline fill="none" stroke="#D47B89" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                  points={historicPoints.map((v,i)=>`${34+i*632/(chartSum6.length-1)},${sum6Y(v.value)}`).join(" ")} />}
+                {sum6.length>0 && <polyline fill="none" stroke="#8D1731" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
+                  points={chartSum6.map((v,i)=>({v,i})).filter(({i})=>i>=Math.max(0,historicPoints.length-1)).map(({v,i})=>`${34+i*632/(chartSum6.length-1)},${sum6Y(v.value)}`).join(" ")} />}
                 {chartSum6.map((v,i)=>{
                   const x=34+i*632/(chartSum6.length-1);
                   const y=sum6Y(v.value);
                   const labelY=y<45?y+23:y-12;
                   return <g key={i}>
-                    <circle cx={x} cy={y} r="4.5" fill="#8D1731" stroke="white" strokeWidth="1.8" />
+                    <circle cx={x} cy={y} r="4.5" fill={i<historicPoints.length?"#D47B89":"#8D1731"} stroke="white" strokeWidth="1.8" />
                     <text x={x} y={labelY} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0B234A" stroke="#F5F8FC" strokeWidth="3.5" paintOrder="stroke" strokeLinejoin="round">{fmt(v.value)}</text>
                     <title>{v.label||dateFmt(v.date)}: {fmt(v.value," mm")}</title>
                   </g>;
