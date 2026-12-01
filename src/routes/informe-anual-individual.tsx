@@ -130,7 +130,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
   const chartSum6 = [...historicPoints,...sum6.map(x=>({...x,label:""}))];
   const monthNames = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   const sum6Min = Math.floor(Math.min(40,...chartSum6.map(x=>x.value))/20)*20;
-  const sum6Max = Math.ceil(Math.max(120,...sum6.map(x=>x.value))/20)*20;
+  const sum6Max = Math.ceil(Math.max(120,...chartSum6.map(x=>x.value))/20)*20;
   const sum6Y = (value:number)=>30+(sum6Max-value)*4;
   const sum6Bottom = sum6Y(sum6Min);
   const sum6Height = sum6Bottom+70;
@@ -224,7 +224,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
       </section>
       <section className={card+printClass("sum6")}>
         <div className="mb-4 rounded-lg bg-gradient-to-r from-[#0B234A] via-[#183761] to-[#8D1731] px-4 py-4 text-white">
-          <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Composición corporal · Temporada 2026</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Composición corporal · Antecedentes 2025 y temporada 2026</p>
           <h3 className="mt-1 text-lg font-semibold">Evolución antropométrica · Sumatoria de seis pliegues</h3>
         </div>
         {chartSum6.length ? <>
@@ -251,7 +251,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
               <span className="rounded-full bg-[#E3EAF5] px-3 py-1 text-xs font-medium text-[#365478]">{chartSum6.length} valores</span>
             </div>
             <div className="print-chart-scroll overflow-x-auto pb-1">
-              <svg viewBox={"0 0 855 "+sum6Height} role="img" aria-label="Gráfico de evolución de Sum6 con agrupación mensual y referencias internas de 70 y 60 mm" className="block w-full min-w-[855px]" style={{height:sum6Height}} preserveAspectRatio="xMidYMid meet">
+              <svg viewBox={"0 0 855 "+sum6Height} role="img" aria-label="Gráfico de evolución de Sum6 con antecedentes de 2025, controles de 2026 y referencias de 70 y 60 mm" className="block w-full min-w-[855px]" style={{height:sum6Height}} preserveAspectRatio="xMidYMid meet">
                 {sum6Ticks.map(value=><g key={value}><line x1="30" x2="676" y1={sum6Y(value)} y2={sum6Y(value)} stroke="#CBD8E8" strokeDasharray="4 5"/><text x="24" y={sum6Y(value)} dominantBaseline="middle" textAnchor="end" fontSize="10" fill="#526A89">{value}</text></g>)}
                 {[{value:70,color:"#16A34A",label:"70 mm · Mínimo esperado",width:2.5},{value:60,color:"#007A29",label:"60 mm · Nivel óptimo",width:3}].map(ref=><g key={ref.value}><line x1="30" x2="676" y1={sum6Y(ref.value)} y2={sum6Y(ref.value)} stroke={ref.color} strokeWidth={ref.width} strokeDasharray="7 4"/><text x="684" y={sum6Y(ref.value)} dominantBaseline="middle" fontSize="11" fontWeight="700" fill={ref.color}>{ref.label}</text></g>)}
                 <polyline fill="none" stroke="#8D1731" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
