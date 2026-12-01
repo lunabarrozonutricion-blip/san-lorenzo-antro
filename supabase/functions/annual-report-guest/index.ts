@@ -90,13 +90,14 @@ Deno.serve(async(req)=>{
   // Informe individual compartido: solo lectura, columnas mínimas.
   // Nunca se envían DNI, teléfono, email, notas generales ni datos de otras secciones.
   try {
-   const [players,controls,weights,full,hydration,notes]=await Promise.all([
+   const [players,controls,weights,full,hydration,notes,history]=await Promise.all([
     getAll("players","id,name,position",owner),
     getAll("controls","id,player_id,date,triceps,subscapular,supraespinal,abdominal,thigh_skinfold,calf_skinfold",owner),
     getAll("weight_records","id,player_id,date,weight",owner),
     getAll("full_anthropometries","id,player_id,date,measures,results",owner),
     getAll("hydration_tests","id,date,entries",owner),
     getAll("player_nutrition_notes","id,player_id,category,note_date,content,season",owner),
+    getAll("player_sum6_history","player_id,season,initial_sum6,final_sum6",owner),
    ]);
    const in2026=(row:Record<string,unknown>)=>String(row.date??"").startsWith("2026");
    return json({
@@ -107,6 +108,7 @@ Deno.serve(async(req)=>{
     hydration:hydration.filter(in2026).map(t=>({id:Number(t.id),date:t.date,entries:(Array.isArray(t.entries)?t.entries:[]).map((e:Record<string,unknown>)=>({playerId:Number(e?.playerId),value:typeof e?.value==="number"?e.value:null}))})),
     notes:notes.filter(n=>Number(n.season)===2026),
     targets:[],
+    history:history.filter(h=>Number(h.season)===2025),
    });
   }catch{return json({error:"No se pudo consultar el informe"},500);}
  }
