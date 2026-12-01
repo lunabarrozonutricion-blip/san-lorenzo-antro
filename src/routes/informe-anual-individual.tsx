@@ -72,7 +72,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
   },[playerId,notesVersion,shared]);
   useEffect(() => {
     let active = true;
-    const sharedRow = shared?.history.find(h=>h.player_id===playerId && h.season===2025);
+    const sharedRow = shared?.history?.find(h=>h.player_id===playerId && h.season===2025);
     if (shared) {
       const initial = sharedRow?.initial_sum6 ?? null, final = sharedRow?.final_sum6 ?? null;
       setHistory2025({initial,final});
@@ -221,7 +221,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
         {historyLoading&&<p className="mt-2 text-sm">Consultando antecedentes…</p>}
         {showHistoryEditor&&<div className="mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Sum6 al inicio de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.initial} onChange={e=>setHistoryDraft(v=>({...v,initial:e.target.value}))}/></label><label className="text-sm">Sum6 al cierre de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.final} onChange={e=>setHistoryDraft(v=>({...v,final:e.target.value}))}/></label></div><p className="text-xs text-muted-foreground">Podés completar solo uno de los dos valores. Dejá ambos vacíos para eliminar el antecedente.</p><Button onClick={()=>void saveHistory2025()} disabled={historySaving||historyLoading}>{historySaving?"Guardando…":"Guardar valores 2025"}</Button></div>}
         {historyError&&<p role="alert" className="mt-2 text-sm text-red-700">{historyError}</p>}
-      </section>
+      </section>}
       <section className={card+printClass("sum6")}>
         <div className="mb-4 rounded-lg bg-gradient-to-r from-[#0B234A] via-[#183761] to-[#8D1731] px-4 py-4 text-white">
           <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Composición corporal · Antecedentes 2025 y temporada 2026</p>
