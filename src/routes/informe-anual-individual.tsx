@@ -35,6 +35,12 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
   const players = useReportPlayers();
   const [playerId, setPlayerId] = useState<number | null>(initialPlayer);
   const [notes,setNotes] = useState<Note[]>([]);
+  const [history2025,setHistory2025] = useState<{initial:number|null;final:number|null}>({initial:null,final:null});
+  const [historyDraft,setHistoryDraft] = useState<{initial:string;final:string}>({initial:"",final:""});
+  const [historySaving,setHistorySaving] = useState(false);
+  const [historyLoading,setHistoryLoading] = useState(false);
+  const [historyError,setHistoryError] = useState("");
+  const [showHistoryEditor,setShowHistoryEditor] = useState(false);
   const [notesVersion,setNotesVersion] = useState(0);
   const [shareBusy,setShareBusy] = useState(false);
   const [preparedPdf,setPreparedPdf] = useState<File|null>(null);
@@ -64,20 +70,76 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
     })();
     return () => { active=false; };
   },[playerId,notesVersion,shared]);
+  useEffect(() => {
+    let active = true;
+    const sharedRow = shared?.history.find(h=>h.player_id===playerId && h.season===2025);
+    if (shared) {
+      const initial = sharedRow?.initial_sum6 ?? null, final = sharedRow?.final_sum6 ?? null;
+      setHistory2025({initial,final});
+      setHistoryDraft({initial:initial==null?"":String(initial),final:final==null?"":String(final)});
+      return;
+    }
+    setHistory2025({initial:null,final:null});
+    setHistoryDraft({initial:"",final:""});
+    setHistoryError("");
+    setHistoryLoading(true);
+    if (!supabase || playerId==null) { setHistoryLoading(false); return; }
+    void (async () => {
+      const {data:{user}} = await supabase.auth.getUser();
+      if(!user) { if(active) setHistoryLoading(false); return; }
+      const {data,error} = await supabase.from("player_sum6_history").select("initial_sum6,final_sum6").eq("owner_id",user.id).eq("player_id",playerId).eq("season",2025).maybeSingle();
+      if(!active)return;
+      if(error)setHistoryError("No se pudo consultar el registro histórico.");
+      const initial = data?.initial_sum6==null?null:Number(data.initial_sum6);
+      const final = data?.final_sum6==null?null:Number(data.final_sum6);
+      setHistory2025({initial,final});
+      setHistoryDraft({initial:initial==null?"":String(initial),final:final==null?"":String(final)});
+      setHistoryLoading(false);
+    })();
+    return () => {active=false;};
+  },[playerId,shared]);
+  const saveHistory2025 = async () => {
+    if(shared||playerId==null||!supabase)return;
+    const parse=(value:string)=>value.trim()===""?null:Number(value.replace(",","."));
+    const initial=parse(historyDraft.initial),final=parse(historyDraft.final);
+    if([initial,final].some(v=>v!=null&&(!Number.isFinite(v)||v<=0))){
+      setHistoryError("Ingresá valores positivos en milímetros, o dejá el campo vacío.");return;
+    }
+    setHistorySaving(true);setHistoryError("");
+    try {
+      const {data:{user},error:authError}=await supabase.auth.getUser();
+      if(authError||!user)throw Error("Iniciá sesión nuevamente.");
+      let error;
+      if(initial===null&&final===null) {
+        ({error}=await supabase.from("player_sum6_history").delete().eq("owner_id",user.id).eq("player_id",playerId).eq("season",2025));
+      } else {
+        ({error}=await supabase.from("player_sum6_history").upsert({owner_id:user.id,player_id:playerId,season:2025,initial_sum6:initial,final_sum6:final,updated_at:new Date().toISOString()},{onConflict:"owner_id,player_id,season"}));
+      }
+      if(error)throw error;
+      setHistory2025({initial,final});setShowHistoryEditor(false);
+      toast.success("Valores de 2025 guardados correctamente.");
+    }catch {setHistoryError("No se pudo guardar. Verificá la conexión e intentá nuevamente.");}
+    finally {setHistorySaving(false);}
+  };
   const yearControls = useMemo(() => (controls ?? []).filter(c => c.date.startsWith("2026")).sort((a,b)=>a.date.localeCompare(b.date)),[controls]);
   const sum6 = yearControls.map(c=>({date:c.date,value:metricValue(c,"sum6")})).filter((v):v is {date:string;value:number}=>v.value!=null);
+  const historicPoints = [
+    ...(history2025.initial!=null?[{date:"2025-01-01",value:history2025.initial,label:"Inicio 2025"}]:[]),
+    ...(history2025.final!=null?[{date:"2025-12-31",value:history2025.final,label:"Cierre 2025"}]:[])
+  ];
+  const chartSum6 = [...historicPoints,...sum6.map(x=>({...x,label:""}))];
   const monthNames = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  const sum6Min = Math.floor(Math.min(40,...sum6.map(x=>x.value))/20)*20;
+  const sum6Min = Math.floor(Math.min(40,...chartSum6.map(x=>x.value))/20)*20;
   const sum6Max = Math.ceil(Math.max(120,...sum6.map(x=>x.value))/20)*20;
   const sum6Y = (value:number)=>30+(sum6Max-value)*4;
   const sum6Bottom = sum6Y(sum6Min);
   const sum6Height = sum6Bottom+70;
   const sum6Ticks = Array.from({length:(sum6Max-sum6Min)/20+1},(_,i)=>sum6Min+i*20);
-  const sum6Months = sum6.reduce<{key:string;start:number;end:number;label:string}[]>((groups,point,index)=>{
+  const sum6Months = chartSum6.reduce<{key:string;start:number;end:number;label:string}[]>((groups,point,index)=>{
     const key=point.date.slice(0,7);
     const previous=groups[groups.length-1];
     if(previous?.key===key){previous.end=index;return groups;}
-    groups.push({key,start:index,end:index,label:monthNames[Number(key.slice(5,7))-1]??key});
+    groups.push({key,start:index,end:index,label:key==="2025-01"?"Inicio 2025":key==="2025-12"?"Cierre 2025":monthNames[Number(key.slice(5,7))-1]??key});
     return groups;
   },[]);
   const yearWeights = (weights ?? []).filter(w=>w.date.startsWith("2026") && w.weight != null).sort((a,b)=>a.date.localeCompare(b.date));
@@ -154,52 +216,58 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
           {[[ "Controles Sum6",String(sum6.length)],["Pesajes",String(yearWeights.length)],["Antropometrías completas",String(yearFull.length)],["Tests de hidratación",String(hydrationRows.length)]].map(([label,value])=><div key={label} className="rounded-lg border border-[#DCE5F1] bg-gradient-to-br from-[#EDF3FA] to-[#F7F9FC] p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></div>)}
         </div>
       </section>
+      {!shared && <section className="no-print rounded-xl border border-[#D6DDE8] bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-[#0B234A]">Antecedentes antropométricos · 2025</h3><p className="text-sm text-muted-foreground">Opcional: solo para jugadoras con registros de la temporada anterior.</p></div><Button variant="outline" onClick={()=>setShowHistoryEditor(v=>!v)}>{showHistoryEditor?"Cerrar":"Cargar / editar valores 2025"}</Button></div>
+        {historyLoading&&<p className="mt-2 text-sm">Consultando antecedentes…</p>}
+        {showHistoryEditor&&<div className="mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Sum6 al inicio de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.initial} onChange={e=>setHistoryDraft(v=>({...v,initial:e.target.value}))}/></label><label className="text-sm">Sum6 al cierre de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.final} onChange={e=>setHistoryDraft(v=>({...v,final:e.target.value}))}/></label></div><p className="text-xs text-muted-foreground">Podés completar solo uno de los dos valores. Dejá ambos vacíos para eliminar el antecedente.</p><Button onClick={()=>void saveHistory2025()} disabled={historySaving||historyLoading}>{historySaving?"Guardando…":"Guardar valores 2025"}</Button></div>}
+        {historyError&&<p role="alert" className="mt-2 text-sm text-red-700">{historyError}</p>}
+      </section>
       <section className={card+printClass("sum6")}>
         <div className="mb-4 rounded-lg bg-gradient-to-r from-[#0B234A] via-[#183761] to-[#8D1731] px-4 py-4 text-white">
           <p className="text-xs font-semibold uppercase tracking-widest text-white/70">Composición corporal · Temporada 2026</p>
           <h3 className="mt-1 text-lg font-semibold">Evolución antropométrica · Sumatoria de seis pliegues</h3>
         </div>
-        {sum6.length ? <>
+        {chartSum6.length ? <>
           <div className="print-three grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-[#C8D9EE] bg-[#EDF3FA] p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#466083]">Primera medición</p>
-              <p className="mt-2 text-2xl font-bold text-[#0B234A]">{fmt(sum6[0].value," mm")}</p>
-              <p className="mt-1 text-xs text-[#466083]">{dateFmt(sum6[0].date)}</p>
+              <p className="mt-2 text-2xl font-bold text-[#0B234A]">{sum6.length?fmt(sum6[0].value," mm"):"Sin datos 2026"}</p>
+              <p className="mt-1 text-xs text-[#466083]">{sum6.length?dateFmt(sum6[0].date):"—"}</p>
             </div>
             <div className="rounded-xl border border-[#E6C6CE] bg-[#FCF0F3] p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#9C3149]">Última medición</p>
-              <p className="mt-2 text-2xl font-bold text-[#8D1731]">{fmt(sum6[sum6.length-1].value," mm")}</p>
-              <p className="mt-1 text-xs text-[#9C3149]">{dateFmt(sum6[sum6.length-1].date)}</p>
+              <p className="mt-2 text-2xl font-bold text-[#8D1731]">{sum6.length?fmt(sum6[sum6.length-1].value," mm"):"Sin datos 2026"}</p>
+              <p className="mt-1 text-xs text-[#9C3149]">{sum6.length?dateFmt(sum6[sum6.length-1].date):"—"}</p>
             </div>
             <div className="rounded-xl border border-[#D4DFEB] bg-gradient-to-br from-[#E8F0F9] to-[#F7F0F2] p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#466083]">Variación del período</p>
-              <p className="mt-2 text-2xl font-bold text-[#0B234A]">{fmt(sum6[sum6.length-1].value-sum6[0].value," mm")}</p>
+              <p className="mt-2 text-2xl font-bold text-[#0B234A]">{sum6.length>1?fmt(sum6[sum6.length-1].value-sum6[0].value," mm"):"Sin comparación"}</p>
               <p className="mt-1 text-xs text-[#466083]">Primera vs. última evaluación</p>
             </div>
           </div>
-          {sum6.length > 1 && <div className="mt-5 rounded-xl border border-[#D6E0ED] bg-[#F5F8FC] p-4">
+          {chartSum6.length > 1 && <div className="mt-5 rounded-xl border border-[#D6E0ED] bg-[#F5F8FC] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-semibold text-[#0B234A]">Tendencia de Sum6 <span className="font-normal text-xs text-[#526A89]">· Valores en mm</span></h4>
-              <span className="rounded-full bg-[#E3EAF5] px-3 py-1 text-xs font-medium text-[#365478]">{sum6.length} mediciones</span>
+              <span className="rounded-full bg-[#E3EAF5] px-3 py-1 text-xs font-medium text-[#365478]">{chartSum6.length} valores</span>
             </div>
             <div className="print-chart-scroll overflow-x-auto pb-1">
               <svg viewBox={"0 0 855 "+sum6Height} role="img" aria-label="Gráfico de evolución de Sum6 con agrupación mensual y referencias internas de 70 y 60 mm" className="block w-full min-w-[855px]" style={{height:sum6Height}} preserveAspectRatio="xMidYMid meet">
                 {sum6Ticks.map(value=><g key={value}><line x1="30" x2="676" y1={sum6Y(value)} y2={sum6Y(value)} stroke="#CBD8E8" strokeDasharray="4 5"/><text x="24" y={sum6Y(value)} dominantBaseline="middle" textAnchor="end" fontSize="10" fill="#526A89">{value}</text></g>)}
                 {[{value:70,color:"#16A34A",label:"70 mm · Mínimo esperado",width:2.5},{value:60,color:"#007A29",label:"60 mm · Nivel óptimo",width:3}].map(ref=><g key={ref.value}><line x1="30" x2="676" y1={sum6Y(ref.value)} y2={sum6Y(ref.value)} stroke={ref.color} strokeWidth={ref.width} strokeDasharray="7 4"/><text x="684" y={sum6Y(ref.value)} dominantBaseline="middle" fontSize="11" fontWeight="700" fill={ref.color}>{ref.label}</text></g>)}
                 <polyline fill="none" stroke="#8D1731" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
-                  points={sum6.map((v,i)=>`${34+i*632/(sum6.length-1)},${sum6Y(v.value)}`).join(" ")} />
-                {sum6.map((v,i)=>{
-                  const x=34+i*632/(sum6.length-1);
+                  points={chartSum6.map((v,i)=>`${34+i*632/(chartSum6.length-1)},${sum6Y(v.value)}`).join(" ")} />
+                {chartSum6.map((v,i)=>{
+                  const x=34+i*632/(chartSum6.length-1);
                   const y=sum6Y(v.value);
                   const labelY=y<45?y+23:y-12;
                   return <g key={i}>
                     <circle cx={x} cy={y} r="4.5" fill="#8D1731" stroke="white" strokeWidth="1.8" />
                     <text x={x} y={labelY} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0B234A" stroke="#F5F8FC" strokeWidth="3.5" paintOrder="stroke" strokeLinejoin="round">{fmt(v.value)}</text>
-                    <title>{dateFmt(v.date)}: {fmt(v.value," mm")}</title>
+                    <title>{v.label||dateFmt(v.date)}: {fmt(v.value," mm")}</title>
                   </g>;
                 })}
                 {sum6Months.map(group=>{
-                  const position=(i:number)=>34+i*632/(sum6.length-1);
+                  const position=(i:number)=>34+i*632/(chartSum6.length-1);
                   const first=position(group.start),last=position(group.end);
                   const left=Math.max(18,first-9),right=Math.min(682,last+9);
                   return <g key={group.key}>
@@ -209,7 +277,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
                 })}
               </svg>
             </div>
-            <div className="flex justify-between text-xs text-[#526A89]"><span>{dateFmt(sum6[0].date)}</span><span>{dateFmt(sum6[sum6.length-1].date)}</span></div>
+            <div className="flex justify-between text-xs text-[#526A89]"><span>{historicPoints.length?"2025":sum6.length?dateFmt(sum6[0].date):""}</span><span>{sum6.length?dateFmt(sum6[sum6.length-1].date):"2025"}</span></div>
           </div>}
           <label className="no-print mt-5 flex cursor-pointer items-center gap-3 rounded-lg border border-[#D6DFEC] bg-[#EFF3FA] px-4 py-3 text-sm font-semibold text-[#0B234A]"><input type="checkbox" checked={showSum6Details} onChange={e=>setShowSum6Details(e.target.checked)} className="h-4 w-4 accent-[#8D1731]"/>Mostrar detalle de controles antropométricos</label>
           {(showSum6Details||printSelection.sum6Details) && <>
