@@ -136,10 +136,10 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
   const sum6Height = sum6Bottom+70;
   const sum6Ticks = Array.from({length:(sum6Max-sum6Min)/20+1},(_,i)=>sum6Min+i*20);
   const sum6Months = chartSum6.reduce<{key:string;start:number;end:number;label:string}[]>((groups,point,index)=>{
-    const key=point.date.slice(0,7);
+    const key=point.date.startsWith("2025")?"2025":point.date.slice(0,7);
     const previous=groups[groups.length-1];
     if(previous?.key===key){previous.end=index;return groups;}
-    groups.push({key,start:index,end:index,label:key==="2025-01"?"Inicio 2025":key==="2025-12"?"Cierre 2025":monthNames[Number(key.slice(5,7))-1]??key});
+    groups.push({key,start:index,end:index,label:key==="2025"?"2025":monthNames[Number(key.slice(5,7))-1]??key});
     return groups;
   },[]);
   const yearWeights = (weights ?? []).filter(w=>w.date.startsWith("2026") && w.weight != null).sort((a,b)=>a.date.localeCompare(b.date));
@@ -254,6 +254,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
               <svg viewBox={"0 0 855 "+sum6Height} role="img" aria-label="Gráfico de evolución de Sum6 con antecedentes de 2025, controles de 2026 y referencias de 70 y 60 mm" className="block w-full min-w-[855px]" style={{height:sum6Height}} preserveAspectRatio="xMidYMid meet">
                 {sum6Ticks.map(value=><g key={value}><line x1="30" x2="676" y1={sum6Y(value)} y2={sum6Y(value)} stroke="#CBD8E8" strokeDasharray="4 5"/><text x="24" y={sum6Y(value)} dominantBaseline="middle" textAnchor="end" fontSize="10" fill="#526A89">{value}</text></g>)}
                 {[{value:70,color:"#16A34A",label:"70 mm · Mínimo esperado",width:2.5},{value:60,color:"#007A29",label:"60 mm · Nivel óptimo",width:3}].map(ref=><g key={ref.value}><line x1="30" x2="676" y1={sum6Y(ref.value)} y2={sum6Y(ref.value)} stroke={ref.color} strokeWidth={ref.width} strokeDasharray="7 4"/><text x="684" y={sum6Y(ref.value)} dominantBaseline="middle" fontSize="11" fontWeight="700" fill={ref.color}>{ref.label}</text></g>)}
+                {historicPoints.length>0 && sum6.length>0 && <line x1={34+historicPoints.length*632/(chartSum6.length-1)} x2={34+historicPoints.length*632/(chartSum6.length-1)} y1="20" y2={sum6Bottom+8} stroke="#607797" strokeWidth="1.5" strokeDasharray="6 5" />}
                 <polyline fill="none" stroke="#8D1731" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"
                   points={chartSum6.map((v,i)=>`${34+i*632/(chartSum6.length-1)},${sum6Y(v.value)}`).join(" ")} />
                 {chartSum6.map((v,i)=>{
