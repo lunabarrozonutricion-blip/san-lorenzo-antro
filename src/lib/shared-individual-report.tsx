@@ -17,6 +17,7 @@ export type SharedIndividualData = {
   hydration: HydrationTest[];
   notes: SharedNote[];
   targets: SharedTarget[];
+  history: {player_id: number; season: number; initial_sum6: number | null; final_sum6: number | null}[];
 };
 export const SharedIndividualContext = createContext<SharedIndividualData | null>(null);
 export const useSharedIndividual = () => useContext(SharedIndividualContext);
@@ -66,5 +67,6 @@ export function mapSharedResponse(data: Row): SharedIndividualData {
     hydration: arr(data["hydration"]).map(r => ({ id: Number(r["id"]), date: String(r["date"]), entries: arr(r["entries"]) }) as unknown as HydrationTest),
     notes: arr(data["notes"]) as unknown as SharedNote[],
     targets: arr(data["targets"]) as unknown as SharedTarget[],
+    history: arr(data["history"]).map(r => ({player_id:Number(r["player_id"]),season:Number(r["season"]),initial_sum6:num(r["initial_sum6"]),final_sum6:num(r["final_sum6"])})),
   };
 }
