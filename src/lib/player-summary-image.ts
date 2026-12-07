@@ -1,3 +1,4 @@
+import { clubLogo } from "./club-context";
 type SummaryCard = {
   name: string;
   date: string;
@@ -33,7 +34,7 @@ export async function createPlayerSummaryImage(data: SummaryCard): Promise<Blob>
   ctx.fillStyle = red;
   ctx.fillRect(46, 255, 988, 23);
   try {
-    const logo = await loadImage("/logo-san-lorenzo.png");
+    const logo = await loadImage(clubLogo);
     const scale = Math.min(125 / logo.width, 160 / logo.height);
     ctx.drawImage(logo, 100, 75, logo.width * scale, logo.height * scale);
   } catch {

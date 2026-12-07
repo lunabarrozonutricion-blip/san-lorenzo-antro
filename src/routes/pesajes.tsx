@@ -1,3 +1,4 @@
+import { activeClub, clubLogo } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   CalendarDays,
@@ -1454,15 +1455,15 @@ function Pesajes() {
               <div className="flex items-start gap-4">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2">
                   <img
-                    src="/logo-san-lorenzo.png"
-                    alt="Escudo de San Lorenzo"
+                    src={clubLogo}
+                    alt={activeClub.name}
                     className="max-h-full max-w-full object-contain"
                   />
                 </div>
 
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                    Club Atlético San Lorenzo de Almagro
+                    {activeClub.name}
                   </p>
 
                   <h1 className="mt-1 text-3xl font-bold uppercase text-primary">
@@ -1646,7 +1647,7 @@ function Pesajes() {
               </p>
 
               <p className="font-semibold text-primary">
-                Club Atlético San Lorenzo de Almagro
+                {activeClub.name}
               </p>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { activeClub, clubLogo, clubStorageKey } from "@/lib/club-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   BarChart3,
@@ -122,7 +123,7 @@ function Inicio() {
   useEffect(() => {
     const alreadyEntered =
       sessionStorage.getItem(
-        "casla-area-nutricional-entered",
+        clubStorageKey("casla-area-nutricional-entered"),
       ) === "1";
 
     setShowWelcome(!alreadyEntered);
@@ -131,7 +132,7 @@ function Inicio() {
 
   function ingresar() {
     sessionStorage.setItem(
-      "casla-area-nutricional-entered",
+      clubStorageKey("casla-area-nutricional-entered"),
       "1",
     );
 
@@ -155,24 +156,24 @@ function Inicio() {
               {/* Escudo */}
               <div className="animate-in flex h-36 w-36 items-center justify-center rounded-3xl bg-white p-4 shadow-xl fade-in zoom-in-90 duration-700 sm:h-40 sm:w-40">
                 <img
-                  src="/logo-san-lorenzo.png"
-                  alt="Escudo del Club Atlético San Lorenzo de Almagro"
+                  src={clubLogo}
+                  alt={activeClub.name}
                   className="max-h-full max-w-full object-contain"
                 />
               </div>
 
               <p className="mt-7 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
-                Club Atlético San Lorenzo de Almagro
+                {activeClub.name}
               </p>
 
               <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-wide text-white sm:text-5xl">
-                San Lorenzo Área Nutricional
+                {activeClub.name} Área Nutricional
               </h1>
 
               <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-white/30" />
 
               <p className="mt-5 text-base font-semibold text-white sm:text-lg">
-                Primera División · Fútbol Femenino
+                {activeClub.category}
               </p>
 
               <p className="mt-1 text-sm text-white/80 sm:text-base">
@@ -211,23 +212,23 @@ function Inicio() {
         <div className="flex flex-col items-center gap-4 bg-gradient-to-r from-primary to-accent px-6 py-5 text-center text-white sm:flex-row sm:text-left">
           <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow">
             <img
-              src="/logo-san-lorenzo.png"
-              alt="Escudo San Lorenzo"
+              src={clubLogo}
+              alt={activeClub.name}
               className="max-h-full max-w-full object-contain"
             />
           </div>
 
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
-              Club Atlético San Lorenzo de Almagro
+              {activeClub.name}
             </p>
 
             <h2 className="mt-1 font-display text-2xl font-bold uppercase tracking-wide sm:text-3xl">
-              San Lorenzo Área Nutricional
+              {activeClub.name} Área Nutricional
             </h2>
 
             <p className="mt-1 text-sm font-semibold text-white/90">
-              Primera División · Fútbol Femenino
+              {activeClub.category}
             </p>
 
             <p className="mt-1 text-sm text-white/70">

@@ -1,3 +1,4 @@
+import { clubStorageKey } from "@/lib/club-context";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -57,7 +58,7 @@ export function PlayerGoalPlanning({ player }: { player: Player }) {
  const latestGoal = goals.find(goal => goal.target_sum6_equivalent_mm != null);
  const muscleDelta = targetMuscle != null && muscle != null ? targetMuscle - muscle : null;
  useEffect(() => {
-   try { setShowFinal(localStorage.getItem("sl-show-final-goal-individual") === "true"); } catch { /* optional preference */ }
+   try { setShowFinal(localStorage.getItem(clubStorageKey("sl-show-final-goal-individual")) === "true"); } catch { /* optional preference */ }
  }, []);
  useEffect(() => {
    let active = true;
@@ -105,7 +106,7 @@ export function PlayerGoalPlanning({ player }: { player: Player }) {
      <p className="mt-2 text-lg font-bold">{currentMonthlyTarget == null ? "Sin objetivo mensual cargado para este mes" : fmt(currentMonthlyTarget, " mm")}</p>
      <p className="text-xs text-muted-foreground">Último control de este mes: {fmt(currentMonthlySum6, " mm")} · Diferencia con objetivo: {fmt(currentMonthlyDelta, " mm")}. Se carga desde Objetivos del plantel.</p>
    </div>
-   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showFinal} onChange={e => { const checked = e.target.checked; setShowFinal(checked); try { localStorage.setItem("sl-show-final-goal-individual", String(checked)); } catch { /* optional preference */ } }} />Mostrar meta final</label>
+   <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showFinal} onChange={e => { const checked = e.target.checked; setShowFinal(checked); try { localStorage.setItem(clubStorageKey("sl-show-final-goal-individual"), String(checked)); } catch { /* optional preference */ } }} />Mostrar meta final</label>
    {showFinal && <div className="rounded-lg border p-4"><h3 className="font-semibold">Meta final adiposa</h3><p className="text-xl font-bold">{fmt(latestGoal?.target_sum6_equivalent_mm, " mm")}</p><p className="text-xs text-muted-foreground">Equivalencia calculada a partir del objetivo adiposo de largo plazo, no es el objetivo mensual.</p></div>}
    <div className="grid gap-4 md:grid-cols-2">
      <div className="space-y-2"><h3 className="font-semibold">Objetivo muscular</h3><p className="text-xs text-muted-foreground">MM actual: {fmt(muscle, " kg")} · IMO actual: {fmt(muscle != null && bone != null && bone > 0 ? muscle / bone : null)}</p><select className="w-full rounded-md border bg-background p-2" value={muscleMode} onChange={e => setMuscleMode(e.target.value as "kg" | "imo")}><option value="kg">Masa muscular objetivo (kg)</option><option value="imo">IMO objetivo</option></select><input className="w-full rounded-md border bg-background p-2" type="text" inputMode="decimal" placeholder="Valor objetivo" value={muscleText} onChange={e => setMuscleText(e.target.value)} /><p className="text-sm">MM proyectada: {fmt(targetMuscle, " kg")} · Δ muscular: {fmt(muscleDelta, " kg")} · IMO: {fmt(targetIMO)}</p></div>

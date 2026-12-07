@@ -1,3 +1,4 @@
+import { activeClub, isLegacyClub } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -45,7 +46,7 @@ type GuideData = {
   sections: GuideSection[];
 };
 
-const GUIDE_ROW_ID = "default";
+const GUIDE_ROW_ID = isLegacyClub ? "default" : activeClub.id;
 const MEDIA = "/guia-intercambios-media";
 
 const DEFAULT_GUIDE: GuideData = {

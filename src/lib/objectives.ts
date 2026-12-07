@@ -1,3 +1,4 @@
+import { isLegacyClub } from "./club-context";
 import { db, nowISO } from "./db";
 import type {
   ObjectivePeriod,
@@ -63,6 +64,7 @@ function nameMatches(playerName: string, referenceName: string) {
 }
 
 export function initialSeptemberTargetFor(name: string) {
+  if (!isLegacyClub) return null;
   const key = Object.keys(SEPTEMBER_SUM6_TARGETS).find(
     (reference) => nameMatches(name, reference),
   );
@@ -94,6 +96,7 @@ export function targetForPlayer(
 }
 
 export async function ensureObjectiveSeed() {
+  if (!isLegacyClub) return;
   const d = db();
 
   const existing = await d.objectivePeriods

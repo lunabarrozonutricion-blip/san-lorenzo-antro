@@ -14,3 +14,11 @@ Además: buckets sl-educational-pdfs, sl-workshop-photos, función annual-report
 - Retirar o limitar a San Lorenzo los datos históricos estáticos, fechas, objetivos, logos y contenidos de informes precargados.
 - Probar crear un club vacío, alta, edición, borrado, sincronización offline, recarga, invitados y regresar a San Lorenzo sin cambios.
 - Obtener respaldo verificable antes de toda migración de producción.
+
+## Avance 7 de diciembre
+- Implementada pantalla de selección/alta con catálogo por propietario.
+- Separación de las 15 tablas mediante club_id (incluida la contraseña de informes), políticas restrictivas y relaciones compuestas; los enlaces históricos sin parámetro club siguen apuntando a San Lorenzo.
+- IndexedDB, cola offline, respaldos, cachés de notas y planes, carpetas de materiales separados por club; los identificadores de la base antigua se preservan.
+- Pruebas SQL en transacción revertida: nuevo club vacío en 14 tablas accesibles, alta/edición/borrado de jugador sintético, imposibilidad de editarlo desde San Lorenzo; comprobación de conservación del conteo legado. Las credenciales de invitado están protegidas y solo son accesibles al servidor.
+- Corregida paginación de sincronización de pesajes y otros registros (500 por página).
+- Compilación Vite correcta. Publicación requiere migración de producción y sincronización de función de invitado; comprobar versión final en navegador y respaldos antes de habilitar nuevos clubes.

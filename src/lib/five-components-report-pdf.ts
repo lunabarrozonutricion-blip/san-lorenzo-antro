@@ -1,3 +1,4 @@
+import { activeClub, clubLogo, isLegacyClub } from "./club-context";
 export type FiveComponentsPdfMeasure = {
   label: string;
   unit: string;
@@ -420,7 +421,7 @@ async function loadLogo() {
   try {
     const response =
       await fetch(
-        "/logo-san-lorenzo.png",
+        clubLogo,
         {
           cache: "force-cache",
         },
@@ -546,7 +547,7 @@ function drawHeader(
 
     drawText(
       context,
-      "CASLA",
+      isLegacyClub ? "CASLA" : activeClub.name,
       PAGE_MARGIN +
         logoSize / 2,
       120,
@@ -1420,7 +1421,7 @@ function buildSummaryCanvas(
 
   drawText(
     context,
-    "San Lorenzo · Fútbol Femenino",
+    `${activeClub.name} · ${activeClub.category}`,
     PAGE_MARGIN,
     1668,
     {
@@ -1911,7 +1912,7 @@ function buildMeasurementsCanvas(
 
   drawText(
     context,
-    "San Lorenzo · Fútbol Femenino",
+    `${activeClub.name} · ${activeClub.category}`,
     PAGE_MARGIN,
     1682,
     {

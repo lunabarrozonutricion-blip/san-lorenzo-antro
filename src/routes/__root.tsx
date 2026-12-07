@@ -22,7 +22,7 @@ import { AuthGate } from "../components/auth-gate";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const OFFLINE_CACHE_NAME = "san-lorenzo-antro-v14";
+const OFFLINE_CACHE_NAME = "clubes-v15";
 
 async function cacheLoadedAssets() {
   if (!("caches" in window) || !navigator.onLine) {
@@ -209,11 +209,11 @@ export const Route = createRootRouteWithContext<{
         content:
           "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { title: "San Lorenzo Antro" },
+      { title: "Clubes · Gestión nutricional" },
       {
         name: "description",
         content:
-          "Seguimiento de antropometría, pesajes y nutrición del Fútbol Femenino de San Lorenzo.",
+          "Seguimiento de antropometría, pesajes y nutrición deportiva por club.",
       },
       { name: "theme-color", content: "#18345f" },
       { name: "mobile-web-app-capable", content: "yes" },
@@ -227,7 +227,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         name: "apple-mobile-web-app-title",
-        content: "CASLA Antro",
+        content: "Clubes",
       },
     ],
     links: [

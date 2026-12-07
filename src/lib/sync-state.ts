@@ -1,3 +1,4 @@
+import { clubStorageKey } from "./club-context";
 export type SyncEntity =
   | "player"
   | "control"
@@ -15,8 +16,8 @@ export interface PendingSyncOperation {
   createdAt: string;
 }
 
-const QUEUE_KEY = "san-lorenzo-antro-sync-queue";
-const UNSYNCED_KEY = "san-lorenzo-antro-unsynced-changes";
+const QUEUE_KEY = clubStorageKey("san-lorenzo-antro-sync-queue");
+const UNSYNCED_KEY = clubStorageKey("san-lorenzo-antro-unsynced-changes");
 
 function canUseStorage() {
   return typeof window !== "undefined";

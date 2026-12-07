@@ -1,3 +1,4 @@
+import { clubStorageKey } from "./club-context";
 import Dexie, { type Table } from "dexie";
 
 import {
@@ -62,7 +63,7 @@ export class AnthroDB extends Dexie {
 
   constructor() {
     super(
-      "sanlorenzo-antropometria",
+      clubStorageKey("sanlorenzo-antropometria"),
     );
 
     this.version(1).stores({

@@ -1,4 +1,4 @@
-const CACHE_NAME = "san-lorenzo-antro-v13"
+const CACHE_NAME = "clubes-v15"
 
 const APP_SHELL = [
   "/",

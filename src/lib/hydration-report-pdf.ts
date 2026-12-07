@@ -1,3 +1,4 @@
+import { activeClub, clubLogo, isLegacyClub } from "./club-context";
 import { fmtDate } from "./calc";
 
 export type HydrationPdfMode =
@@ -311,7 +312,7 @@ function loadLogoFromPage() {
     images.find(
       (image) =>
         image.src.includes(
-          "logo-san-lorenzo.png",
+          clubLogo.split("/").pop()!,
         ) &&
         image.complete &&
         image.naturalWidth >
@@ -343,7 +344,7 @@ function drawLogo(
 
     drawText(
       context,
-      "CASLA",
+      isLegacyClub ? "CASLA" : activeClub.name,
       x +
         size / 2,
       y +
@@ -1289,7 +1290,7 @@ function buildCanvas(
 
   drawText(
     context,
-    "San Lorenzo · Fútbol Femenino",
+    `${activeClub.name} · ${activeClub.category}`,
     LEFT,
     CANVAS_HEIGHT - 38,
     {
