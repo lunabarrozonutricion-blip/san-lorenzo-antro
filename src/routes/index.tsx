@@ -1,6 +1,7 @@
-import { activeClub, clubLogo, clubStorageKey } from "@/lib/club-context";
+import { activeClub, clubLogo, clubStorageKey, leaveClub } from "@/lib/club-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   BarChart3,
   ClipboardPlus,
   Database,
@@ -148,6 +149,7 @@ function Inicio() {
       <div className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
         <div className="animate-in w-full max-w-3xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl fade-in zoom-in-95 duration-700">
           <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent px-6 py-10 text-white sm:px-12 sm:py-14">
+            <button type="button" onClick={leaveClub} className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold text-white hover:bg-white/25" aria-label="Volver a Mis clubes"><ArrowLeft className="h-5 w-5" /> Mis clubes</button>
             {/* Decoración suave de fondo */}
             <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/5" />
             <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/5" />

@@ -1,6 +1,7 @@
-import { activeClub, clubLogo, isLegacyClub } from "@/lib/club-context";
+import { activeClub, clubLogo, isLegacyClub, leaveClub } from "@/lib/club-context";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   BarChart3,
   ClipboardPlus,
   Database,
@@ -231,6 +232,17 @@ export function AppLayout({
               className="rounded-md border border-border p-2 lg:hidden"
             >
               <Menu className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={leaveClub}
+              aria-label="Volver a Mis clubes"
+              title="Volver a Mis clubes"
+              className="inline-flex shrink-0 items-center gap-2 rounded-md border border-border px-2.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span className="hidden sm:inline">Mis clubes</span>
             </button>
 
             <div className="min-w-0 flex-1">

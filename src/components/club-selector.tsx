@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Building2, Plus } from "lucide-react";
-import { LEGACY_CLUB, type Club, selectedClub, enterClub, leaveClub } from "@/lib/club-context";
+import { LEGACY_CLUB, type Club, selectedClub, enterClub } from "@/lib/club-context";
 import { supabase } from "@/lib/supabase";
 import { SignOutButton } from "./auth-gate";
 
@@ -37,7 +37,7 @@ export function ClubSelector({ children }: { children: ReactNode }) {
     } catch (e) { setError(e instanceof Error ? e.message : String((e as { message?: string }).message ?? "No se pudo crear el club.")); }
     finally { setBusy(false); }
   }
-  if (selectedClub) return <><button type="button" className="no-print fixed bottom-4 right-4 z-40 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg" onClick={leaveClub}>Mis clubes</button>{children}</>;
+  if (selectedClub) return <>{children}</>;
   return <main className="min-h-screen bg-background px-5 py-12"><div className="mx-auto max-w-4xl">
     <div className="mb-8 flex items-center gap-3"><div className="rounded-xl bg-primary p-3 text-primary-foreground"><Building2 className="h-7 w-7" /></div><div><h1 className="font-display text-3xl font-bold">Clubes</h1><p className="text-sm text-muted-foreground">Gestión nutricional deportiva</p></div></div>
     <h2 className="mb-4 text-xl font-semibold">Mis clubes</h2>
