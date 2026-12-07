@@ -1,3 +1,4 @@
+import { ClubSelector } from "@/components/club-selector";
 import {
   QueryClient,
   QueryClientProvider,
@@ -323,7 +324,7 @@ function RootComponent() {
       {publicGuide ? (
         appContent
       ) : (
-        <AuthGate>{appContent}</AuthGate>
+        <AuthGate><ClubSelector>{appContent}</ClubSelector></AuthGate>
       )}
     </QueryClientProvider>
   );
