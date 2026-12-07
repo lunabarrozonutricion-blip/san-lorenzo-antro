@@ -8,10 +8,11 @@ export const Route = createFileRoute("/informe-anual-invitados")({
 });
 type Month = { month:number; count:number; mean:number|null; median:number|null; groups:number[] };
 type Day = {date:string;count:number;inTarget:number};
-type Report = {year:number;monthly:Month[];hydrationDays:Day[];weightDays:number;materials:{kind:string;name:string;url:string}[];notes:{interventions:string;conclusions:string}};
+type Report = {clubName?:string;clubCategory?:string;year:number;monthly:Month[];hydrationDays:Day[];weightDays:number;materials:{kind:string;name:string;url:string}[];notes:{interventions:string;conclusions:string}};
 const interventionAxes=[["Monitoreo antropométrico y composición corporal","Seguimiento de la sumatoria de seis pliegues cutáneos con controles mensuales o quincenales y evaluaciones antropométricas completas aproximadamente cada dos meses. Se incluyen controles de peso corporal con una frecuencia de referencia de al menos una vez por semana, adaptados al calendario deportivo y a los períodos de descanso."],["Atención nutricional individualizada","Espacios de consulta y seguimiento con las jugadoras, establecimiento de objetivos y elaboración de planes alimentarios individualizados, principalmente mediante un sistema de intercambios."],["Educación alimentaria y nutricional","Charlas educativas definidas a partir de diagnósticos de situación, necesidades identificadas y prioridades nutricionales surgidas durante la temporada."],["Monitoreo de hábitos y registros alimentarios","Implementación de una herramienta digital de registro alimentario fotográfico para observar hábitos, brindar devoluciones individuales y acompañar el seguimiento nutricional."],["Taller práctico de alimentación","Actividad participativa de cocina orientada a aplicar contenidos nutricionales en situaciones cotidianas y fortalecer la autonomía alimentaria."]];
 const names=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 function GuestReport(){
+ const clubId = new URLSearchParams(window.location.search).get("club") ?? "san-lorenzo";
  const owner = new URLSearchParams(window.location.search).get("owner")??"";
  const [password,setPassword]=useState("");
  const [token,setToken]=useState("");
@@ -30,7 +31,7 @@ function GuestReport(){
  const [expandedAxis,setExpandedAxis]=useState<number|null>(null);
  const call=async(body:Record<string,unknown>)=>{
   if(!supabase) throw Error("La conexión no está disponible.");
-  const {data,error}=await supabase.functions.invoke("annual-report-guest",{body:{...body,ownerId:owner}});
+  const {data,error}=await supabase.functions.invoke("annual-report-guest",{body:{...body,ownerId:owner,clubId}});
   if(error||data?.error) throw Error(data?.error??"No se pudo consultar el informe.");
   return data;
  };
@@ -68,7 +69,7 @@ function GuestReport(){
  return <div className="min-h-screen bg-[#f0f4f9] px-4 py-8 text-[#0b234a]">
   <div className="mx-auto max-w-5xl space-y-5">
    <header className="rounded-2xl border-t-4 border-[#c8102e] bg-[#0b234a] p-7 text-white shadow">
-    <p className="text-xs font-semibold uppercase tracking-widest text-[#f4b4c0]">San Lorenzo · Fútbol Femenino</p>
+    <p className="text-xs font-semibold uppercase tracking-widest text-[#f4b4c0]">{report?.clubName ? `${report.clubName} · ${report.clubCategory??""}` : clubId==="san-lorenzo"?"San Lorenzo · Fútbol Femenino":"Clubes · Gestión nutricional"}</p>
     <h1 className="mt-2 text-2xl font-bold">Informe Anual Nutricional · 2026</h1>
     <p className="mt-2 text-sm text-[#d3ddea]">Acceso de invitados · Consulta interactiva de solo lectura</p>
    </header>

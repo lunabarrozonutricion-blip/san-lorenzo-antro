@@ -1,3 +1,4 @@
+import { clubFolder } from "@/lib/club-context";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -14,7 +15,7 @@ export function WorkshopPhotoGallery() {
 
   const refresh = useCallback(async (userId: string) => {
     if (!supabase) return;
-    const folder = `${userId}/talleres`;
+    const folder = clubFolder(userId, "talleres");
     const { data, error } = await supabase.storage.from(BUCKET).list(folder, { limit: 200, sortBy: { column: "created_at", order: "desc" } });
     if (error) { toast.error("No se pudieron consultar las fotos: " + error.message); return; }
     const files = (data ?? []).filter(file => /\.(jpg|jpeg|png|webp)$/i.test(file.name));
@@ -48,7 +49,7 @@ export function WorkshopPhotoGallery() {
     let success = 0;
     for (const file of selectedFiles) {
       const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-      const path = `${owner}/talleres/${crypto.randomUUID()}.${extension}`;
+      const path = `${clubFolder(owner, "talleres")}/${crypto.randomUUID()}.${extension}`;
       const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
       if (error) toast.error(`No se pudo subir ${file.name}: ${error.message}`);
       else success++;

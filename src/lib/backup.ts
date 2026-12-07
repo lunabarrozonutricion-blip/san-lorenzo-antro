@@ -1,3 +1,4 @@
+import { activeClub, isLegacyClub } from "./club-context";
 import { db, nowISO } from "./db";
 import {
   METRICS,
@@ -14,6 +15,7 @@ export interface BackupFile {
   app: "seguimiento-antropometrico-casla";
   version: 1 | 2 | 3 | 4;
   exportedAt: string;
+  clubId?: string;
 
   players: Player[];
   controls: Control[];
@@ -75,6 +77,7 @@ export async function buildBackup(): Promise<BackupFile> {
     app: "seguimiento-antropometrico-casla",
     version: 4,
     exportedAt: nowISO(),
+    clubId: activeClub.id,
 
     players,
     controls,
@@ -319,6 +322,10 @@ export async function importBackup(
     throw new Error(
       "El archivo no tiene el formato de backup esperado.",
     );
+  }
+
+  if (parsed.clubId ? parsed.clubId !== activeClub.id : !isLegacyClub) {
+    throw new Error("Este respaldo corresponde a otro club.");
   }
 
   /*

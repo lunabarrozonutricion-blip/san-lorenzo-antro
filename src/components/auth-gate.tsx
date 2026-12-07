@@ -1,3 +1,4 @@
+import { selectedClub, leaveClub, isLegacyClub } from "@/lib/club-context";
 import {
   useEffect,
   useRef,
@@ -134,6 +135,12 @@ export function AuthGate({
       return;
     }
 
+    if (!selectedClub) {
+      setChecking(false);
+      setSyncing(false);
+      return;
+    }
+
     /*
      * Si ya sincronizamos este mismo
      * usuario durante esta apertura,
@@ -211,6 +218,10 @@ export function AuthGate({
         "Conectando con Supabase...",
       );
 
+      if (!isLegacyClub) {
+        const { data, error } = await supabase!.from("clubs").select("id").eq("id", selectedClub.id).maybeSingle();
+        if (error || !data) { leaveClub(); return; }
+      }
       await syncCloudToLocal(
         (message) => {
           if (
@@ -501,18 +512,18 @@ function LoginScreen() {
         <div className="flex flex-col items-center bg-gradient-to-br from-primary via-primary to-accent px-6 py-8 text-center text-white">
           <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white p-3 shadow-xl">
             <img
-              src="/logo-san-lorenzo.png"
-              alt="Escudo San Lorenzo"
+              src="/club-default.svg"
+              alt="Clubes"
               className="max-h-full max-w-full object-contain"
             />
           </div>
 
           <h1 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide">
-            Área Nutricional
+            Clubes
           </h1>
 
           <p className="mt-1 text-sm text-white/80">
-            Primera División · Fútbol Femenino
+            Gestión nutricional deportiva
           </p>
         </div>
 
@@ -707,6 +718,7 @@ export function SignOutButton() {
     }
 
     await supabase.auth.signOut();
+    leaveClub();
   }
 
   return (

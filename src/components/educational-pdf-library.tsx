@@ -1,3 +1,4 @@
+import { clubFolder } from "@/lib/club-context";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -12,7 +13,7 @@ export function EducationalPdfLibrary({ kind }: { kind: Kind }) {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const folder = owner ? `${owner}/${kind}` : null;
+  const folder = owner ? clubFolder(owner, kind) : null;
 
   const refresh = useCallback(async (folderPath: string) => {
     if (!supabase) return;
@@ -28,7 +29,7 @@ export function EducationalPdfLibrary({ kind }: { kind: Kind }) {
       if (!active) return;
       const id = data.user?.id ?? null;
       setOwner(id);
-      if (id) void refresh(`${id}/${kind}`);
+      if (id) void refresh(clubFolder(id, kind));
     });
     return () => { active = false; };
   }, [kind, refresh]);

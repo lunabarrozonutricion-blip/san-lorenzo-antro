@@ -1,3 +1,4 @@
+import { activeClub } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Link2, Printer, Share2 } from "lucide-react";
@@ -174,7 +175,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
   const copySharedLink = async () => {
     const user = supabase ? (await supabase.auth.getUser()).data.user : null;
     if (!user) { toast.error("Iniciá sesión para copiar el enlace."); return; }
-    await navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${user.id}`);
+    await navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${user.id}&club=${activeClub.id}`);
     toast.success("Enlace del informe individual copiado. Usa la misma clave que el informe grupal.");
   };
   return <Layout title="Informe Anual Nutricional Individual" subtitle={shared?"Temporada 2026 · Acceso compartido de solo lectura":"Temporada 2026 · Uso profesional privado"} actions={<>{sharedActions}{!shared&&<Button className="no-print" variant="outline" onClick={()=>void copySharedLink()}><Link2 className="mr-2 h-4 w-4"/>Copiar enlace compartido</Button>}<Button className="no-print" variant="outline" onClick={()=>setPrintSettings(v=>!v)}><Printer className="mr-2 h-4 w-4"/>Imprimir / PDF</Button><Button className="no-print" variant="outline" onClick={()=>setPrintSettings(true)}><Share2 className="mr-2 h-4 w-4"/>Compartir por WhatsApp</Button></>}>
@@ -205,9 +206,9 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
       </select>
     </div>
     <div className="no-print">{!shared && playerId != null && <PlayerNav playerId={playerId} playerName={player?.name} current="informe-anual-individual" />}</div>
-    {!player ? <p>Seleccioná una jugadora para visualizar su informe.</p> : <div key={playerId} className="individual-report space-y-5 rounded-2xl bg-gradient-to-b from-[#EFF3FA] via-[#F7F0F2] to-[#EFF4F6] p-3 sm:p-5">
+    {!player || playerId == null ? <p>Seleccioná una jugadora para visualizar su informe.</p> : <div key={playerId} className="individual-report space-y-5 rounded-2xl bg-gradient-to-b from-[#EFF3FA] via-[#F7F0F2] to-[#EFF4F6] p-3 sm:p-5">
       <header className="rounded-xl bg-gradient-to-r from-[#0B234A] via-[#152E58] to-[#8D1731] p-6 text-white">
-        <p className="text-xs font-semibold uppercase tracking-widest text-white/75">Club Atlético San Lorenzo de Almagro · Fútbol Femenino</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-white/75">{shared?.clubName ?? activeClub.name} · {shared?.clubCategory ?? activeClub.category}</p>
         <h2 className="mt-2 text-2xl font-bold">Informe nutricional individual 2026</h2>
         <p className="mt-2 text-lg">{player.name}{player.position ? ` · ${player.position}` : ""}</p>
       </header>

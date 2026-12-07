@@ -1,3 +1,4 @@
+import { clubStorageKey } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileSpreadsheet, Printer, Share2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -633,12 +634,12 @@ function InformeGrupal() {
   const [showOctoberChange, setShowOctoberChange] = useState(false);
   const [additionalMonths, setAdditionalMonths] = useState<string[]>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("sl-comparison-months") ?? "[]");
+      const saved = JSON.parse(localStorage.getItem(clubStorageKey("sl-comparison-months")) ?? "[]");
       return Array.isArray(saved) ? saved.filter((key): key is string => typeof key === "string" && /^20\\d{2}-(0[1-9]|1[0-2])$/.test(key) && key > "2026-11").sort() : [];
     } catch { return []; }
   });
   const [newMonth, setNewMonth] = useState("2026-12");
-  useEffect(() => { localStorage.setItem("sl-comparison-months", JSON.stringify(additionalMonths)); }, [additionalMonths]);
+  useEffect(() => { localStorage.setItem(clubStorageKey("sl-comparison-months"), JSON.stringify(additionalMonths)); }, [additionalMonths]);
   const monthLabel = (key: string) => new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-01T00:00:00Z"));
   const addMonth = () => {
     if (!/^20\\d{2}-(0[1-9]|1[0-2])$/.test(newMonth) || newMonth <= "2026-11") return;

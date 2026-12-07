@@ -1,3 +1,4 @@
+import { activeClub, isLegacyClub } from "./club-context";
 export type ObjectivePdfRow = {
   playerName: string;
   current: number | null;
@@ -399,7 +400,7 @@ function pageHeader(
 
   commands.push(
     textCommand({
-      text: "CASLA",
+      text: isLegacyClub ? "CASLA" : activeClub.name,
       x: LEFT + 8,
       y: 773,
       size: 10,

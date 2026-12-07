@@ -556,19 +556,21 @@ export function syncPendingLocalChanges() {
   return pendingSyncInFlight;
 }
 
+// PostgREST returns at most 1,000 rows per page; do not overwrite local copies with truncated results.
+async function loadAllRows(table: string) {
+  const rows: Record<string, any>[] = [];
+  const client = requireSupabase();
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await client.from(table).select("*").order("id", { ascending: true }).range(offset, offset + 499);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < 500) return rows;
+  }
+}
+
 async function loadPlayers():
   Promise<PlayerProfile[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("players")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("players");
 
   return (data ?? []).map(
     (row) => ({
@@ -592,17 +594,7 @@ async function loadPlayers():
 
 async function loadControls():
   Promise<Control[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("controls")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("controls");
 
   return (data ?? []).map(
     (row) => ({
@@ -636,17 +628,7 @@ async function loadControls():
 
 async function loadWeightRecords():
   Promise<WeightRecord[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("weight_records")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("weight_records");
 
   return (data ?? []).map(
     (row) => ({
@@ -665,17 +647,7 @@ async function loadWeightRecords():
 
 async function loadObjectivePeriods():
   Promise<ObjectivePeriod[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("objective_periods")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("objective_periods");
 
   return (data ?? []).map(
     (row) => ({
@@ -696,17 +668,7 @@ async function loadObjectivePeriods():
 
 async function loadHydrationTests():
   Promise<HydrationTest[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("hydration_tests")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("hydration_tests");
 
   return (data ?? []).map(
     (row) => ({
@@ -733,17 +695,7 @@ async function loadHydrationTests():
 
 async function loadFullAnthropometries():
   Promise<FullAnthropometry[]> {
-  const client = requireSupabase();
-
-  const { data, error } =
-    await client
-      .from("full_anthropometries")
-      .select("*")
-      .order("id", {
-        ascending: true,
-      });
-
-  if (error) throw error;
+  const data = await loadAllRows("full_anthropometries");
 
   return (data ?? []).map(
     (row) => ({

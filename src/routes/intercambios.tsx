@@ -1,3 +1,4 @@
+import { clubStorageKey } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -147,7 +148,7 @@ function readSavedPlans(): SavedExchangePlan[] {
 
   try {
     const raw = window.localStorage.getItem(
-      SAVED_PLANS_STORAGE_KEY,
+      clubStorageKey(SAVED_PLANS_STORAGE_KEY),
     );
 
     if (!raw) {
@@ -169,7 +170,7 @@ function writeSavedPlans(
   }
 
   window.localStorage.setItem(
-    SAVED_PLANS_STORAGE_KEY,
+    clubStorageKey(SAVED_PLANS_STORAGE_KEY),
     JSON.stringify(plans),
   );
 }

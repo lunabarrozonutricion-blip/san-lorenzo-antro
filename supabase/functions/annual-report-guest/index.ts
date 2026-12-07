@@ -28,10 +28,10 @@ async function ownerFromAuth(req:Request) {
  const {data,error}=await client.auth.getUser(token);
  return error?null:data.user?.id??null;
 }
-async function getAll(table:string,columns:string,owner:string) {
+async function getAll(table:string,columns:string,owner:string,clubId:string) {
  const rows:Record<string,unknown>[]=[];
  for(let offset=0;offset<20000;offset+=1000){
-  const {data,error}=await admin.from(table).select(columns).eq("owner_id",owner).range(offset,offset+999);
+  const {data,error}=await admin.from(table).select(columns).eq("owner_id",owner).eq("club_id",clubId).range(offset,offset+999);
   if(error) throw error;
   rows.push(...(data??[]));
   if(!data || data.length<1000) break;
@@ -44,8 +44,12 @@ Deno.serve(async(req)=>{
  let body:Record<string,unknown>;
  try {body=await req.json();} catch {return json({error:"Solicitud inválida"},400);}
  const action=String(body.action??"");
+ const clubId=String(body.clubId??"san-lorenzo");
+ if(!/^(san-lorenzo|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(clubId)) return json({error:"Enlace inválido"},400);
  const owner=String(body.ownerId??"");
  if(!/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(owner)) return json({error:"Enlace inválido"},400);
+ const {data:club,error:clubError}=await admin.from("clubs").select("name,category").eq("owner_id",owner).eq("id",clubId).maybeSingle();
+ if(clubError||!club) return json({error:"El informe compartido no está disponible"},403);
  if(action==="configure"){
   const userId=await ownerFromAuth(req);
   if(!userId || userId!==owner) return json({error:"No autorizado"},403);
@@ -53,16 +57,16 @@ Deno.serve(async(req)=>{
   if(password.length<12 || password.length>128) return json({error:"La clave debe tener entre 12 y 128 caracteres"},400);
   const salt=b64(crypto.getRandomValues(new Uint8Array(24)));
   const password_hash=await hashPassword(password,salt);
-  const {error}=await admin.from("annual_report_guest_access").upsert({owner_id:owner,password_salt:salt,password_hash,enabled:true,failed_attempts:0,locked_until:null,updated_at:new Date().toISOString()});
+  const {error}=await admin.from("annual_report_guest_access").upsert({owner_id:owner,club_id:clubId,password_salt:salt,password_hash,enabled:true,failed_attempts:0,locked_until:null,updated_at:new Date().toISOString()},{onConflict:"owner_id,club_id"});
   return error?json({error:"No se pudo configurar"},500):json({ok:true});
  }
  if(action==="disable"){
   const userId=await ownerFromAuth(req);
   if(!userId || userId!==owner) return json({error:"No autorizado"},403);
-  const {error}=await admin.from("annual_report_guest_access").update({enabled:false,updated_at:new Date().toISOString()}).eq("owner_id",owner);
+  const {error}=await admin.from("annual_report_guest_access").update({enabled:false,updated_at:new Date().toISOString()}).eq("owner_id",owner).eq("club_id",clubId);
   return error?json({error:"No se pudo desactivar"},500):json({ok:true});
  }
- const {data:config,error:configError}=await admin.from("annual_report_guest_access").select("*").eq("owner_id",owner).maybeSingle();
+ const {data:config,error:configError}=await admin.from("annual_report_guest_access").select("*").eq("owner_id",owner).eq("club_id",clubId).maybeSingle();
  if(configError || !config?.enabled) return json({error:"El informe compartido no está disponible"},403);
  if(action==="login"){
   if(config.locked_until && Date.parse(config.locked_until)>Date.now()) return json({error:"Demasiados intentos. Probá más tarde."},429);
@@ -71,36 +75,37 @@ Deno.serve(async(req)=>{
   const candidate=await hashPassword(password,config.password_salt);
   if(!safeEqual(candidate,config.password_hash)){
    const attempts=Number(config.failed_attempts??0)+1;
-   await admin.from("annual_report_guest_access").update({failed_attempts:attempts>=5?0:attempts,locked_until:attempts>=5?new Date(Date.now()+15*60*1000).toISOString():null}).eq("owner_id",owner);
+   await admin.from("annual_report_guest_access").update({failed_attempts:attempts>=5?0:attempts,locked_until:attempts>=5?new Date(Date.now()+15*60*1000).toISOString():null}).eq("owner_id",owner).eq("club_id",clubId);
    return json({error:"Clave incorrecta"},403);
   }
-  await admin.from("annual_report_guest_access").update({failed_attempts:0,locked_until:null}).eq("owner_id",owner);
-  const payload=b64(encoder.encode(JSON.stringify({owner,exp:Date.now()+30*60*1000,version:config.updated_at})));
+  await admin.from("annual_report_guest_access").update({failed_attempts:0,locked_until:null}).eq("owner_id",owner).eq("club_id",clubId);
+  const payload=b64(encoder.encode(JSON.stringify({owner,clubId,exp:Date.now()+30*60*1000,version:config.updated_at})));
   return json({token:payload+"."+await sign(payload),expiresIn:1800});
  }
  if(action==="report"||action==="individual"){
   const token=String(body.token??"");
   const [payload,signature,extra]=token.split(".");
   if(!payload||!signature||extra||!safeEqual(await sign(payload),signature)) return json({error:"Sesión inválida"},403);
-  let claims:{owner:string;exp:number;version:string};
+  let claims:{owner:string;clubId?:string;exp:number;version:string};
   try{claims=JSON.parse(new TextDecoder().decode(unb64(payload)));}catch{return json({error:"Sesión inválida"},403);}
-  if(claims.owner!==owner || claims.exp<Date.now() || claims.version!==config.updated_at) return json({error:"Sesión vencida"},403);
+  if(claims.owner!==owner || (claims.clubId??"san-lorenzo")!==clubId || claims.exp<Date.now() || claims.version!==config.updated_at) return json({error:"Sesión vencida"},403);
  }
  if(action==="individual"){
   // Informe individual compartido: solo lectura, columnas mínimas.
   // Nunca se envían DNI, teléfono, email, notas generales ni datos de otras secciones.
   try {
    const [players,controls,weights,full,hydration,notes,history]=await Promise.all([
-    getAll("players","id,name,position",owner),
-    getAll("controls","id,player_id,date,triceps,subscapular,supraespinal,abdominal,thigh_skinfold,calf_skinfold",owner),
-    getAll("weight_records","id,player_id,date,weight",owner),
-    getAll("full_anthropometries","id,player_id,date,measures,results",owner),
-    getAll("hydration_tests","id,date,entries",owner),
-    getAll("player_nutrition_notes","id,player_id,category,note_date,content,season",owner),
-    getAll("player_sum6_history","player_id,season,initial_sum6,final_sum6",owner),
+    getAll("players","id,name,position",owner,clubId),
+    getAll("controls","id,player_id,date,triceps,subscapular,supraespinal,abdominal,thigh_skinfold,calf_skinfold",owner,clubId),
+    getAll("weight_records","id,player_id,date,weight",owner,clubId),
+    getAll("full_anthropometries","id,player_id,date,measures,results",owner,clubId),
+    getAll("hydration_tests","id,date,entries",owner,clubId),
+    getAll("player_nutrition_notes","id,player_id,category,note_date,content,season",owner,clubId),
+    getAll("player_sum6_history","player_id,season,initial_sum6,final_sum6",owner,clubId),
    ]);
    const in2026=(row:Record<string,unknown>)=>String(row.date??"").startsWith("2026");
    return json({
+    clubName:club.name,clubCategory:club.category,
     players:players.map(p=>({id:Number(p.id),name:String(p.name??""),position:p.position??null})),
     controls:controls.filter(in2026),
     weights:weights.filter(in2026),
@@ -115,10 +120,10 @@ Deno.serve(async(req)=>{
  if(action==="report"){
   try {
    const [controls,hydration,weights,notes]=await Promise.all([
-    getAll("controls","id,player_id,date,triceps,subscapular,supraespinal,abdominal,thigh_skinfold,calf_skinfold",owner),
-    getAll("hydration_tests","date,entries",owner),
-    getAll("weight_records","date,player_id,weight",owner),
-    admin.from("annual_report_notes").select("interventions,conclusions").eq("owner_id",owner).eq("report_year",2026).maybeSingle()
+    getAll("controls","id,player_id,date,triceps,subscapular,supraespinal,abdominal,thigh_skinfold,calf_skinfold",owner,clubId),
+    getAll("hydration_tests","date,entries",owner,clubId),
+    getAll("weight_records","date,player_id,weight",owner,clubId),
+    admin.from("annual_report_notes").select("interventions,conclusions").eq("owner_id",owner).eq("club_id",clubId).eq("report_year",2026).maybeSingle()
    ]);
    // Solo métricas agregadas: no nombres, DNI, teléfonos, emails ni fichas individuales.
    const monthly=Array.from({length:12},(_,month)=>{
@@ -151,10 +156,11 @@ Deno.serve(async(req)=>{
      ["sl-educational-pdfs","talleres","talleres",/\.pdf$/i],
      ["sl-workshop-photos","talleres","fotos",/\.(jpe?g|png|webp)$/i],
    ] as const){
-     const {data:files,error:listError}=await admin.storage.from(bucket).list(`${owner}/${folder}`,{limit:200});
+     const pathPrefix=clubId==="san-lorenzo"?`${owner}/${folder}`:`${owner}/${clubId}/${folder}`;
+     const {data:files,error:listError}=await admin.storage.from(bucket).list(pathPrefix,{limit:200});
      if(listError) throw listError;
      const allowed=(files??[]).filter(file=>pattern.test(file.name)).slice(0,100);
-     const paths=allowed.map(file=>`${owner}/${folder}/${file.name}`);
+     const paths=allowed.map(file=>`${pathPrefix}/${file.name}`);
      if(paths.length){
        const {data:signed,error:signError}=await admin.storage.from(bucket).createSignedUrls(paths,900);
        if(signError) throw signError;
@@ -164,7 +170,7 @@ Deno.serve(async(req)=>{
        }
      }
    }
-   return json({year:2026,monthly,hydrationDays,weightDays:weightDays.length,notes:notes.data??{interventions:"",conclusions:""},materials});
+   return json({clubName:club.name,clubCategory:club.category,year:2026,monthly,hydrationDays,weightDays:weightDays.length,notes:notes.data??{interventions:"",conclusions:""},materials});
   }catch{return json({error:"No se pudo consultar el informe"},500);}
  }
  return json({error:"Acción desconocida"},400);

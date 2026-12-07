@@ -10,6 +10,8 @@ import { useControls, useFullAnthropometries, useHydrationTests, usePlayers, use
 export type SharedNote = { id: number; player_id: number; category: "seguimiento" | "balance" | "proyeccion"; note_date: string; content: string; season: number };
 export type SharedTarget = Record<string, unknown> & { player_id: number };
 export type SharedIndividualData = {
+  clubName?: string;
+  clubCategory?: string;
   players: Player[];
   controls: Control[];
   weights: WeightRecord[];
@@ -54,6 +56,8 @@ const num = (v: unknown) => (v == null || v === "" ? null : Number(v));
 export function mapSharedResponse(data: Row): SharedIndividualData {
   const arr = (v: unknown) => (Array.isArray(v) ? (v as Row[]) : []);
   return {
+    clubName: typeof data.clubName === "string" ? data.clubName : undefined,
+    clubCategory: typeof data.clubCategory === "string" ? data.clubCategory : undefined,
     players: arr(data["players"]).map(p => ({ id: Number(p["id"]), name: String(p["name"] ?? ""), position: (p["position"] as string | null) ?? null }) as unknown as Player)
       .sort((a, b) => a.name.localeCompare(b.name, "es")),
     controls: arr(data["controls"]).map(r => ({

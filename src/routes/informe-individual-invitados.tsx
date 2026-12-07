@@ -11,7 +11,8 @@ export const Route = createFileRoute("/informe-individual-invitados")({
 });
 
 function GuestIndividual() {
-  const owner = new URLSearchParams(window.location.search).get("owner") ?? "";
+  const clubId = new URLSearchParams(window.location.search).get("club") ?? "san-lorenzo";
+ const owner = new URLSearchParams(window.location.search).get("owner") ?? "";
   const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
   const [report, setReport] = useState<SharedIndividualData | null>(null);
@@ -26,7 +27,7 @@ function GuestIndividual() {
   }, [expires]);
   async function call(body: Record<string, unknown>) {
     if (!supabase) throw Error("La conexión no está disponible.");
-    const { data, error } = await supabase.functions.invoke("annual-report-guest", { body: { ...body, ownerId: owner } });
+    const { data, error } = await supabase.functions.invoke("annual-report-guest", { body: { ...body, ownerId: owner, clubId } });
     if (error || !data || data.error) throw Error(data?.error ?? "No se pudo acceder al informe. Verificá la clave o intentá nuevamente.");
     return data;
   }
@@ -50,7 +51,7 @@ function GuestIndividual() {
     <IndividualReportView sharedActions={<><Button variant="outline" disabled={busy} onClick={() => void reload()}>{busy ? "Actualizando…" : "Actualizar datos"}</Button><Button variant="outline" disabled={busy} onClick={logout}>Cerrar sesión</Button></>} />
   </SharedIndividualContext.Provider>;
   return <div className="min-h-screen bg-[#f0f4f9] px-4 py-8 text-[#0b234a]"><div className="mx-auto max-w-5xl space-y-5">
-    <header className="rounded-2xl border-t-4 border-[#c8102e] bg-[#0b234a] p-7 text-white shadow"><p className="text-xs font-semibold uppercase tracking-widest text-[#f4b4c0]">San Lorenzo · Fútbol Femenino</p><h1 className="mt-2 text-2xl font-bold">Informe Anual Nutricional Individual · 2026</h1><p className="mt-2 text-sm text-[#d3ddea]">Acceso de invitados · Consulta de solo lectura</p></header>
+    <header className="rounded-2xl border-t-4 border-[#c8102e] bg-[#0b234a] p-7 text-white shadow"><p className="text-xs font-semibold uppercase tracking-widest text-[#f4b4c0]">{clubId==="san-lorenzo"?"San Lorenzo · Fútbol Femenino":"Clubes · Gestión nutricional"}</p><h1 className="mt-2 text-2xl font-bold">Informe Anual Nutricional Individual · 2026</h1><p className="mt-2 text-sm text-[#d3ddea]">Acceso de invitados · Consulta de solo lectura</p></header>
     <form onSubmit={enter} className="mx-auto max-w-md space-y-4 rounded-2xl bg-white p-7 shadow"><h2 className="text-lg font-bold">Clave de acceso</h2><p className="text-sm text-slate-600">Ingresá la misma clave del informe grupal.</p><input required type="password" autoComplete="off" value={password} onChange={e => setPassword(e.target.value)} placeholder="Clave de acceso" className="w-full rounded-xl border border-slate-300 p-3" /><button disabled={busy || !owner} className="w-full rounded-xl bg-[#0b234a] p-3 font-semibold text-white disabled:opacity-50">{busy ? "Verificando…" : "Ingresar al informe"}</button>{!owner && <p role="alert">Enlace incompleto. Solicitá el enlace compartido.</p>}{error && <p role="alert" className="text-sm text-red-700">{error}</p>}</form>
   </div></div>;
 }

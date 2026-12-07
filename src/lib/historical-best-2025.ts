@@ -1,3 +1,4 @@
+import { isLegacyClub } from "./club-context";
 import type { Player } from "./types";
 
 /**
@@ -59,7 +60,7 @@ export function normalizeName(s: string): string {
 export function best2025ForPlayer(
   player: Player | null | undefined,
 ): HistoricalBest2025 | null {
-  if (!player?.name) return null;
+  if (!isLegacyClub || !player?.name) return null;
   const name = normalizeName(player.name);
   const tokens = new Set(name.split(" "));
 

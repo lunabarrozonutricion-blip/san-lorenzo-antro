@@ -1,3 +1,4 @@
+import { clubStorageKey, activeClub } from "@/lib/club-context";
 // GitHub-to-Lovable sync marker 2026-11-08; no functional changes.
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -86,7 +87,7 @@ function AnnualNutritionReport() {
     }
     const { data, error } = await supabase.functions.invoke("annual-report-guest", {
       headers: { Authorization: `Bearer ${sessionData.session.access_token}` },
-      body: { action: "configure", ownerId: guestOwnerId, password: guestPassword },
+      body: { action: "configure", ownerId: guestOwnerId, clubId: activeClub.id, password: guestPassword },
     });
     setGuestBusy(false);
     if (error || data?.error) { toast.error(data?.error ?? (error ? `No se pudo configurar el acceso: ${error.message}` : "No se pudo configurar el acceso.")); return; }
@@ -97,13 +98,13 @@ function AnnualNutritionReport() {
     if (!supabase || !guestOwnerId) return;
     setGuestBusy(true);
     const { data, error } = await supabase.functions.invoke("annual-report-guest", {
-      body: { action: "disable", ownerId: guestOwnerId },
+      body: { action: "disable", ownerId: guestOwnerId, clubId: activeClub.id },
     });
     setGuestBusy(false);
     if (error || data?.error) { toast.error(data?.error ?? "No se pudo desactivar el acceso."); return; }
     toast.success("Acceso de invitados desactivado.");
   };
-  const storageKey = `sl-annual-nutrition-${year}`;
+  const storageKey = clubStorageKey(`sl-annual-nutrition-${year}`);
   useEffect(() => {
     let active = true;
     const loadNotes = async () => {
@@ -140,7 +141,7 @@ function AnnualNutritionReport() {
       interventions: notes.interventions,
       conclusions: notes.conclusions,
       updated_at: new Date().toISOString(),
-    }, { onConflict: "owner_id,report_year" });
+    }, { onConflict: "owner_id,club_id,report_year" });
     if (error) { toast.error("No se pudo sincronizar el informe: " + error.message); return; }
     try { localStorage.setItem(storageKey, JSON.stringify(notes)); } catch { /* Guardado remoto exitoso. */ }
     setSaved(true);
@@ -360,7 +361,7 @@ function AnnualNutritionReport() {
     <div className="rounded-xl border border-[#d5deeb] bg-white p-5"><h3 className="mb-2 font-semibold text-[#0b234a]">Actividades y documentación complementaria</h3><p className="mb-3 text-sm text-muted-foreground">Podés agregar títulos de charlas, fechas confirmadas, detalles del taller de cocina y referencias a materiales. No es necesario indicar una frecuencia de consultas que no esté documentada.</p><textarea className="min-h-44 w-full rounded-xl border border-input bg-background p-4 text-sm leading-7" placeholder="Ej.: Charlas realizadas, temáticas, taller de cocina, implementación del registro fotográfico..." value={notes.interventions} onChange={e=>{setNotes(n=>({...n,interventions:e.target.value}));setSaved(false);}} /><p className="mt-2 text-xs text-muted-foreground">Las notas se guardan con el botón Guardar del informe en este dispositivo. Los textos se sincronizan al guardar. Los materiales adjuntos se administran por separado.</p></div>
   </div>;
   const conclusionsContent = <div className="space-y-4"><SectionTitle subtitle="Interpretación profesional, limitaciones de los registros y prioridades de la próxima temporada.">Conclusiones y proyecciones</SectionTitle><textarea className="min-h-56 w-full rounded-xl border border-input bg-background p-4 text-sm leading-7" placeholder="Escribí las conclusiones, los resultados observados y las propuestas para la próxima temporada..." value={notes.conclusions} onChange={e=>{setNotes(n=>({...n,conclusions:e.target.value}));setSaved(false);}} /><p className="text-xs text-muted-foreground">Evitá atribuir causalidad a las intervenciones sin una evaluación específica.</p></div>;
-  return <AppLayout title="Informe Anual Nutricional" subtitle="San Lorenzo · Primera División – Fútbol Femenino">
+  return <AppLayout title="Informe Anual Nutricional" subtitle={`${activeClub.name} · ${activeClub.category}`}>
     <style>{`@media print { body:has(.annual-section-print-target) * { visibility:hidden !important; } body:has(.annual-section-print-target) .annual-section-print-target, body:has(.annual-section-print-target) .annual-section-print-target * { visibility:visible !important; } body:has(.annual-section-print-target) .annual-section-print-target { position:absolute !important; top:0 !important; left:0 !important; width:100% !important; box-shadow:none !important; } body:has(.annual-section-print-target) .annual-screen-only, body:has(.annual-section-print-target) .annual-screen-only * { visibility:hidden !important; display:none !important; } @page { size: A4 portrait; margin: 12mm; } body { background: white !important; } .annual-screen-only { display:none !important; } .annual-print { display:block !important; } .annual-print-section { break-inside:avoid; margin-bottom:16mm; } .annual-report-shell { border:0 !important; box-shadow:none !important; } .print-area { padding:0 !important; } .annual-print h2 { color:#0b234a !important; } }`}</style>
     <div className="mx-auto max-w-6xl space-y-5">
       <div className="annual-screen-only overflow-hidden rounded-2xl border border-[#d6deea] bg-white shadow-[0_12px_32px_rgba(11,35,74,0.10)]">
@@ -371,9 +372,9 @@ function AnnualNutritionReport() {
             <div className="flex items-start gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10"><FileBarChart className="h-7 w-7 text-white" /></div>
               <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#f1a4b1]">San Lorenzo de Almagro · Área Nutricional</p>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#f1a4b1]">{activeClub.name} · Área Nutricional</p>
                 <h2 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">Informe Anual Nutricional</h2>
-                <p className="mt-2 text-sm text-[#cbd7e9]">Primera División · Fútbol Femenino</p>
+                <p className="mt-2 text-sm text-[#cbd7e9]">{activeClub.category}</p>
               </div>
             </div>
             <div className="rounded-xl border border-white/20 bg-white/10 px-5 py-3"><p className="text-[10px] font-bold uppercase tracking-widest text-[#cbd7e9]">Temporada</p><p className="mt-1 text-2xl font-extrabold text-white">2026</p></div>
@@ -402,8 +403,8 @@ function AnnualNutritionReport() {
       <div className="annual-screen-only rounded-2xl border border-[#d6deea] bg-white p-5 shadow-sm">
         <h2 className="text-base font-bold text-[#0b234a]">Acceso de invitados al informe</h2>
         <p className="mt-1 text-sm text-[#60738f]">Configurá una clave compartida. Los invitados solo podrán consultar estadísticas agregadas, sin acceder a fichas individuales.</p>
-        {guestOwnerId && <div className="mt-3 flex flex-wrap items-center gap-2"><input className="min-w-0 flex-1 rounded-lg border p-2 text-xs" readOnly value={`https://san-lorenzo-antro.lovable.app/informe-anual-invitados?owner=${guestOwnerId}`} aria-label="Enlace para invitados" /><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-anual-invitados?owner=${guestOwnerId}`); toast.success("Enlace copiado."); }}>Copiar enlace</Button></div>}
-        {guestOwnerId && <div className="mt-2 flex flex-wrap items-center gap-2"><input className="min-w-0 flex-1 rounded-lg border p-2 text-xs" readOnly value={`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${guestOwnerId}`} aria-label="Enlace del informe individual para invitados" /><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${guestOwnerId}`); toast.success("Enlace del informe individual copiado."); }}>Copiar enlace individual</Button></div>}
+        {guestOwnerId && <div className="mt-3 flex flex-wrap items-center gap-2"><input className="min-w-0 flex-1 rounded-lg border p-2 text-xs" readOnly value={`https://san-lorenzo-antro.lovable.app/informe-anual-invitados?owner=${guestOwnerId}&club=${activeClub.id}`} aria-label="Enlace para invitados" /><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-anual-invitados?owner=${guestOwnerId}&club=${activeClub.id}`); toast.success("Enlace copiado."); }}>Copiar enlace</Button></div>}
+        {guestOwnerId && <div className="mt-2 flex flex-wrap items-center gap-2"><input className="min-w-0 flex-1 rounded-lg border p-2 text-xs" readOnly value={`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${guestOwnerId}&club=${activeClub.id}`} aria-label="Enlace del informe individual para invitados" /><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(`https://san-lorenzo-antro.lovable.app/informe-individual-invitados?owner=${guestOwnerId}&club=${activeClub.id}`); toast.success("Enlace del informe individual copiado."); }}>Copiar enlace individual</Button></div>}
         <div className="mt-3 flex flex-wrap gap-2"><input type="password" autoComplete="new-password" className="min-w-52 flex-1 rounded-lg border p-2 text-sm" placeholder="Nueva clave (mínimo 12 caracteres)" value={guestPassword} onChange={e=>setGuestPassword(e.target.value)} /><Button disabled={guestBusy || !guestOwnerId} onClick={() => void configureGuestAccess()}>Guardar clave</Button><Button variant="outline" disabled={guestBusy || !guestOwnerId} onClick={() => void disableGuestAccess()}>Desactivar acceso</Button></div>
       </div>
       <div id="annual-report-details" className="annual-screen-only annual-report-shell overflow-hidden rounded-2xl border border-[#d6deea] bg-white shadow-[0_8px_24px_rgba(11,35,74,0.07)]">
@@ -411,7 +412,7 @@ function AnnualNutritionReport() {
         <div className="p-5 sm:p-8">{section==="anthro"?anthroContent:section==="hydration"?hydrationContent:section==="interventions"?interventionsContent:conclusionsContent}</div>
       </div>
       <div className="annual-print hidden space-y-8">
-        <div className="border-b-4 border-[#c8102e] pb-5"><p className="text-sm font-semibold uppercase tracking-widest text-[#c8102e]">San Lorenzo de Almagro · Fútbol Femenino</p><h1 className="mt-2 text-3xl font-bold text-[#0b234a]">Informe Anual de Gestión Nutricional</h1><p className="mt-2 text-lg">Temporada {year}</p></div>
+        <div className="border-b-4 border-[#c8102e] pb-5"><p className="text-sm font-semibold uppercase tracking-widest text-[#c8102e]">{activeClub.name} · {activeClub.category}</p><h1 className="mt-2 text-3xl font-bold text-[#0b234a]">Informe Anual de Gestión Nutricional</h1><p className="mt-2 text-lg">Temporada {year}</p></div>
         <div className="annual-print-section">{anthroContent}</div>
         <div className="annual-print-section">{hydrationContent}</div>
         <div className="annual-print-section"><SectionTitle>Intervenciones nutricionales</SectionTitle><p className="whitespace-pre-wrap text-sm leading-7">{notes.interventions || "Pendiente de completar."}</p></div>

@@ -1,3 +1,4 @@
+import { activeClub, clubLogo } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Droplets,
@@ -293,8 +294,8 @@ function PrintHeader({
     <div className="print-report-header">
       <div className="flex items-center gap-3">
         <img
-          src="/logo-san-lorenzo.png"
-          alt="San Lorenzo"
+          src={clubLogo}
+          alt={activeClub.name}
           className="print-logo object-contain"
         />
 
@@ -1456,8 +1457,8 @@ function HydrationPage() {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
                       <img
-                        src="/logo-san-lorenzo.png"
-                        alt="San Lorenzo"
+                        src={clubLogo}
+                        alt={activeClub.name}
                         className="mt-1 h-12 w-12 rounded-full border border-border bg-white object-contain p-1"
                       />
 

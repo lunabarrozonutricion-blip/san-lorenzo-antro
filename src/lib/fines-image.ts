@@ -1,3 +1,4 @@
+import { clubLogo } from "./club-context";
 export type FineImageRow = {
   name: string; september: string; target: string; october: string;
   difference: string; amount: string; status: string; note: string;
@@ -15,7 +16,7 @@ export async function createFinesImage(rows: FineImageRow[], total: string): Pro
     const img = await new Promise<HTMLImageElement>((resolve,reject) => {
       const image = new Image(); image.onload = () => resolve(image);
       image.onerror = () => reject(new Error("Escudo no disponible"));
-      image.src = "/logo-san-lorenzo.png";
+      image.src = clubLogo;
     });
     const scale = Math.min(85/img.width,105/img.height);
     ctx.drawImage(img, (width-img.width*scale)/2, 20, img.width*scale,img.height*scale);
