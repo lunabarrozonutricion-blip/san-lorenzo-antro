@@ -1,3 +1,4 @@
+import { supabase } from "@/lib/supabase";
 import { activeClub, clubLogo, clubStorageKey, leaveClub } from "@/lib/club-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/")({
 });
 
 const TILES = [
+  { to: "/admision", label: "Admisión online", desc: "Formulario y nuevas admisiones", icon: ClipboardPlus },
   {
     to: "/jugadoras",
     label: "Jugadoras",
@@ -110,6 +112,13 @@ const TILES = [
 ] as const;
 
 function Inicio() {
+  const [newAdmissions,setNewAdmissions]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    const refresh=async()=>{const result=await supabase?.from("club_admission_submissions").select("id",{count:"exact",head:true}).is("reviewed_at",null);if(active&&!result?.error)setNewAdmissions(result?.count||0)};
+    void refresh(); const timer=window.setInterval(refresh,30000);
+    return ()=>{active=false;window.clearInterval(timer)};
+  },[]);
   const players = usePlayers();
   const controls = useControls();
 
@@ -280,7 +289,7 @@ function Inicio() {
               <Icon className="h-5 w-5 text-accent" />
 
               <p className="mt-3 font-display text-base font-semibold uppercase tracking-wide">
-                {t.label}
+                {t.label}{t.to==="/admision"&&newAdmissions>0&&<span className="ml-2 rounded-full bg-red-600 px-2 py-1 text-xs text-white">{newAdmissions} nuevas</span>}
               </p>
 
               <p className="text-sm text-muted-foreground">

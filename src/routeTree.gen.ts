@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdmisionRouteImport } from './routes/admision'
+import { Route as AdmisionFormularioRouteImport } from './routes/admision-formulario'
 import { Route as ComparativaRouteImport } from './routes/comparativa'
 import { Route as ComponentesRouteImport } from './routes/componentes'
 import { Route as ComponentesEditarRouteImport } from './routes/componentes-editar'
@@ -24,8 +26,8 @@ import { Route as HidratacionRouteImport } from './routes/hidratacion'
 import { Route as HistorialRouteImport } from './routes/historial'
 import { Route as InformeAnualRouteImport } from './routes/informe-anual'
 import { Route as InformeAnualIndividualRouteImport } from './routes/informe-anual-individual'
-import { Route as InformeIndividualInvitadosRouteImport } from './routes/informe-individual-invitados'
 import { Route as InformeAnualInvitadosRouteImport } from './routes/informe-anual-invitados'
+import { Route as InformeIndividualInvitadosRouteImport } from './routes/informe-individual-invitados'
 import { Route as InformesRouteImport } from './routes/informes'
 import { Route as IntercambiosRouteImport } from './routes/intercambios'
 import { Route as MultasRouteImport } from './routes/multas'
@@ -40,6 +42,16 @@ import { Route as JugadorasIdRouteImport } from './routes/jugadoras.$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmisionRoute = AdmisionRouteImport.update({
+  id: '/admision',
+  path: '/admision',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdmisionFormularioRoute = AdmisionFormularioRouteImport.update({
+  id: '/admision-formulario',
+  path: '/admision-formulario',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComparativaRoute = ComparativaRouteImport.update({
@@ -112,16 +124,17 @@ const InformeAnualIndividualRoute = InformeAnualIndividualRouteImport.update({
   path: '/informe-anual-individual',
   getParentRoute: () => rootRouteImport,
 } as any)
-const InformeIndividualInvitadosRoute = InformeIndividualInvitadosRouteImport.update({
-  id: '/informe-individual-invitados',
-  path: '/informe-individual-invitados',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const InformeAnualInvitadosRoute = InformeAnualInvitadosRouteImport.update({
   id: '/informe-anual-invitados',
   path: '/informe-anual-invitados',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InformeIndividualInvitadosRoute =
+  InformeIndividualInvitadosRouteImport.update({
+    id: '/informe-individual-invitados',
+    path: '/informe-individual-invitados',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const InformesRoute = InformesRouteImport.update({
   id: '/informes',
   path: '/informes',
@@ -175,6 +188,8 @@ const JugadorasIdRoute = JugadorasIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admision': typeof AdmisionRoute
+  '/admision-formulario': typeof AdmisionFormularioRoute
   '/comparativa': typeof ComparativaRoute
   '/componentes': typeof ComponentesRoute
   '/componentes-editar': typeof ComponentesEditarRoute
@@ -189,8 +204,8 @@ export interface FileRoutesByFullPath {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
-  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
   '/multas': typeof MultasRoute
@@ -204,6 +219,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admision': typeof AdmisionRoute
+  '/admision-formulario': typeof AdmisionFormularioRoute
   '/comparativa': typeof ComparativaRoute
   '/componentes': typeof ComponentesRoute
   '/componentes-editar': typeof ComponentesEditarRoute
@@ -218,8 +235,8 @@ export interface FileRoutesByTo {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
-  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
   '/multas': typeof MultasRoute
@@ -234,6 +251,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admision': typeof AdmisionRoute
+  '/admision-formulario': typeof AdmisionFormularioRoute
   '/comparativa': typeof ComparativaRoute
   '/componentes': typeof ComponentesRoute
   '/componentes-editar': typeof ComponentesEditarRoute
@@ -248,8 +267,8 @@ export interface FileRoutesById {
   '/historial': typeof HistorialRoute
   '/informe-anual': typeof InformeAnualRoute
   '/informe-anual-individual': typeof InformeAnualIndividualRoute
-  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informe-anual-invitados': typeof InformeAnualInvitadosRoute
+  '/informe-individual-invitados': typeof InformeIndividualInvitadosRoute
   '/informes': typeof InformesRoute
   '/intercambios': typeof IntercambiosRoute
   '/multas': typeof MultasRoute
@@ -265,6 +284,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admision'
+    | '/admision-formulario'
     | '/comparativa'
     | '/componentes'
     | '/componentes-editar'
@@ -279,8 +300,8 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
-    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
+    | '/informe-individual-invitados'
     | '/informes'
     | '/intercambios'
     | '/multas'
@@ -294,6 +315,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admision'
+    | '/admision-formulario'
     | '/comparativa'
     | '/componentes'
     | '/componentes-editar'
@@ -308,8 +331,8 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
-    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
+    | '/informe-individual-invitados'
     | '/informes'
     | '/intercambios'
     | '/multas'
@@ -323,6 +346,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admision'
+    | '/admision-formulario'
     | '/comparativa'
     | '/componentes'
     | '/componentes-editar'
@@ -337,8 +362,8 @@ export interface FileRouteTypes {
     | '/historial'
     | '/informe-anual'
     | '/informe-anual-individual'
-    | '/informe-individual-invitados'
     | '/informe-anual-invitados'
+    | '/informe-individual-invitados'
     | '/informes'
     | '/intercambios'
     | '/multas'
@@ -353,6 +378,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdmisionRoute: typeof AdmisionRoute
+  AdmisionFormularioRoute: typeof AdmisionFormularioRoute
   ComparativaRoute: typeof ComparativaRoute
   ComponentesRoute: typeof ComponentesRoute
   ComponentesEditarRoute: typeof ComponentesEditarRoute
@@ -367,8 +394,8 @@ export interface RootRouteChildren {
   HistorialRoute: typeof HistorialRoute
   InformeAnualRoute: typeof InformeAnualRoute
   InformeAnualIndividualRoute: typeof InformeAnualIndividualRoute
-  InformeIndividualInvitadosRoute: typeof InformeIndividualInvitadosRoute
   InformeAnualInvitadosRoute: typeof InformeAnualInvitadosRoute
+  InformeIndividualInvitadosRoute: typeof InformeIndividualInvitadosRoute
   InformesRoute: typeof InformesRoute
   IntercambiosRoute: typeof IntercambiosRoute
   MultasRoute: typeof MultasRoute
@@ -388,6 +415,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admision': {
+      id: '/admision'
+      path: '/admision'
+      fullPath: '/admision'
+      preLoaderRoute: typeof AdmisionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admision-formulario': {
+      id: '/admision-formulario'
+      path: '/admision-formulario'
+      fullPath: '/admision-formulario'
+      preLoaderRoute: typeof AdmisionFormularioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comparativa': {
@@ -488,18 +529,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InformeAnualIndividualRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/informe-individual-invitados': {
-      id: '/informe-individual-invitados'
-      path: '/informe-individual-invitados'
-      fullPath: '/informe-individual-invitados'
-      preLoaderRoute: typeof InformeIndividualInvitadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/informe-anual-invitados': {
       id: '/informe-anual-invitados'
       path: '/informe-anual-invitados'
       fullPath: '/informe-anual-invitados'
       preLoaderRoute: typeof InformeAnualInvitadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informe-individual-invitados': {
+      id: '/informe-individual-invitados'
+      path: '/informe-individual-invitados'
+      fullPath: '/informe-individual-invitados'
+      preLoaderRoute: typeof InformeIndividualInvitadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/informes': {
@@ -577,6 +618,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdmisionRoute: AdmisionRoute,
+  AdmisionFormularioRoute: AdmisionFormularioRoute,
   ComparativaRoute: ComparativaRoute,
   ComponentesRoute: ComponentesRoute,
   ComponentesEditarRoute: ComponentesEditarRoute,
@@ -591,8 +634,8 @@ const rootRouteChildren: RootRouteChildren = {
   HistorialRoute: HistorialRoute,
   InformeAnualRoute: InformeAnualRoute,
   InformeAnualIndividualRoute: InformeAnualIndividualRoute,
-  InformeIndividualInvitadosRoute: InformeIndividualInvitadosRoute,
   InformeAnualInvitadosRoute: InformeAnualInvitadosRoute,
+  InformeIndividualInvitadosRoute: InformeIndividualInvitadosRoute,
   InformesRoute: InformesRoute,
   IntercambiosRoute: IntercambiosRoute,
   MultasRoute: MultasRoute,

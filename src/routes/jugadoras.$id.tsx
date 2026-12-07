@@ -1,3 +1,4 @@
+import { PlayerAdmissions } from "@/components/admission-details";
 import {
   createFileRoute,
   Link,
@@ -1250,6 +1251,7 @@ function Ficha() {
         <p className="mt-2 text-xs text-muted-foreground">El objetivo elegido solo modifica este resumen; no cambia los objetivos guardados.</p>
       </section>
 
+      <PlayerAdmissions playerId={playerId} />
       <PlayerNutritionNotes playerId={playerId} />
 
       {/* ===================================================

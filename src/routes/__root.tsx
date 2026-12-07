@@ -22,7 +22,7 @@ import { AuthGate } from "../components/auth-gate";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const OFFLINE_CACHE_NAME = "clubes-v15";
+const OFFLINE_CACHE_NAME = "clubes-v16";
 
 async function cacheLoadedAssets() {
   if (!("caches" in window) || !navigator.onLine) {
@@ -271,6 +271,7 @@ function RootComponent() {
   });
 
   const publicGuide =
+    /^\/admision-formulario\/?$/.test(pathname) ||
     pathname === "/guia-intercambios" ||
     pathname === "/guia-intercambios/" ||
     pathname === "/informe-anual-invitados" ||

@@ -23,6 +23,7 @@ import { SignOutButton } from "./auth-gate";
 import { cn } from "@/lib/utils";
 
 export const NAV = [
+  { to: "/admision", label: "Admisión online", icon: ClipboardPlus },
   {
     to: "/",
     label: "Inicio",

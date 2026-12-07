@@ -8,7 +8,7 @@ export const supabaseConfigured = Boolean(supabaseUrl && supabaseKey);
 
 // Scope is immutable until the next full-page reload. Explicit filters and payloads
 // complement the server-side restrictive RLS policies, so missing headers fail closed.
-const scopedTables = new Set(["players","controls","weight_records","objective_periods","hydration_tests","full_anthropometries","exchange_plans","long_term_anthropometry_goals","player_fine_adjustments","annual_report_notes","player_nutrition_notes","player_annual_targets","player_sum6_history","exchange_guide"]);
+const scopedTables = new Set(["players","controls","weight_records","objective_periods","hydration_tests","full_anthropometries","exchange_plans","long_term_anthropometry_goals","player_fine_adjustments","annual_report_notes","player_nutrition_notes","player_annual_targets","player_sum6_history","exchange_guide","club_admission_forms","club_admission_submissions"]);
 async function clubFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
   const table = url.pathname.split("/").pop() ?? "";
