@@ -1,4 +1,4 @@
-import { activeClub, clubLogo, isLegacyClub } from "./club-context";
+import { activeClub, clubLogo, isLegacyClub, clubReportPrimary } from "./club-context";
 import { fmtDate } from "./calc";
 
 export type HydrationPdfMode =
@@ -37,7 +37,7 @@ const LEFT = 44;
 const RIGHT = 44;
 
 const COLORS = {
-  navy: "#0b234a",
+  navy: clubReportPrimary("#0b234a"),
   white: "#ffffff",
   slate950: "#0f172a",
   slate800: "#1e293b",

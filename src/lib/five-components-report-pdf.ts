@@ -1,4 +1,4 @@
-import { activeClub, clubLogo, isLegacyClub } from "./club-context";
+import { activeClub, clubLogo, isLegacyClub, clubReportPrimary } from "./club-context";
 export type FiveComponentsPdfMeasure = {
   label: string;
   unit: string;
@@ -67,7 +67,7 @@ const PDF_HEIGHT = 842;
 const PAGE_MARGIN = 72;
 
 const COLORS = {
-  navy: "#09244a",
+  navy: clubReportPrimary("#09244a"),
   blue: "#2563eb",
   blueLight: "#eff6ff",
   blueBorder: "#bfdbfe",

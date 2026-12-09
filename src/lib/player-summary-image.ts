@@ -1,4 +1,4 @@
-import { clubLogo } from "./club-context";
+import { clubLogo, clubReportPrimary, clubReportSecondary } from "./club-context";
 type SummaryCard = {
   name: string;
   date: string;
@@ -20,8 +20,8 @@ export async function createPlayerSummaryImage(data: SummaryCard): Promise<Blob>
   canvas.height = data.additionalGoal ? 1580 : 1350;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No se pudo crear la imagen");
-  const navy = "#0b234a";
-  const red = "#c8102e";
+  const navy = clubReportPrimary("#0b234a");
+  const red = clubReportSecondary("#c8102e");
   const gray = "#64748b";
   ctx.fillStyle = "#f3f5f9";
   ctx.fillRect(0, 0, 1080, canvas.height);
