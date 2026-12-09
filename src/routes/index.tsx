@@ -1,3 +1,4 @@
+import { useProfessional } from "@/lib/professional-access";
 import { supabase } from "@/lib/supabase";
 import { activeClub, clubLogo, clubStorageKey, leaveClub } from "@/lib/club-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -112,6 +113,9 @@ const TILES = [
 ] as const;
 
 function Inicio() {
+  const professional = useProfessional();
+  const professionalName = professional?.full_name?.trim();
+  const professionalLabel = professionalName ? (/^lic\./i.test(professionalName) ? professionalName : `Lic. ${professionalName}`) : "Profesional de nutrición";
   const [newAdmissions,setNewAdmissions]=useState(0);
   useEffect(()=>{
     let active=true;
@@ -188,7 +192,7 @@ function Inicio() {
               </p>
 
               <p className="mt-1 text-sm text-white/80 sm:text-base">
-                Lic. Luna Barrozo
+                {professionalLabel}
               </p>
 
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/65">
@@ -243,7 +247,7 @@ function Inicio() {
             </p>
 
             <p className="mt-1 text-sm text-white/70">
-              Lic. Luna Barrozo
+              {professionalLabel}
             </p>
           </div>
         </div>
