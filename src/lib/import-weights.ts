@@ -1,3 +1,4 @@
+import { legacyData } from "@/lib/legacy-data";
 import { db, nowISO } from "./db";
 import type { WeightCondition } from "./types";
 
@@ -30,38 +31,7 @@ function normalizeName(value: string) {
   mientras que en la base antropométrica varias
   jugadoras están guardadas solamente por apellido.
 */
-const PLAYER_NAME_MAP: Record<string, string> = {
-  "acuna ayelen": "acuna",
-  "altamirano carolina": "altamirano",
-  "arias emily": "arias",
-  "barrera johana belen": "barrera",
-  "barrios mabel": "barrios",
-  "cardenas wendy": "cardenas",
-  "castillo katherine": "castillo",
-  "coronel florencia": "coronel florencia",
-  "coronel sabina": "coronel sabina",
-  "curril florencia": "curril",
-  "godoy belen": "godoy",
-  "gomez oriana": "gomez",
-  "gonzales lourdes": "gonzalez",
-  "ledesma giuliana": "ledesma",
-  "lopez camila": "lopez camila",
-  "lopez genesis belen": "lopez belen",
-  "mereles daniela": "mereles",
-  "molina debora": "molina",
-  "muzio azul": "muzio",
-  "pafundi delfina": "pafundi",
-  "pavon crisely": "pavon",
-  "pereyra solana": "pereyra",
-  "puentes karen": "puentes",
-  "rodriguez aldana": "rodriguez",
-  "romeo jimena": "romeo",
-  "salinas magaly": "salinas",
-  "sanabria constanza": "sanabria",
-  "vidal gisel": "vidal",
-  "villalba priscila": "villalba",
-  "zacmon luciana": "zacmon",
-};
+
 
 function isWeightCondition(
   value: string,
@@ -114,7 +84,7 @@ export async function importWeightHistory(file: File) {
           normalizeName(row.playerName);
 
         const mappedName =
-          PLAYER_NAME_MAP[incomingName] ??
+          legacyData<Record<string, string>>("PLAYER_NAME_MAP", {})[incomingName] ??
           incomingName;
 
         const player =

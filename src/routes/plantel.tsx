@@ -1,3 +1,4 @@
+import { legacyData } from "@/lib/legacy-data";
 import { clubStorageKey } from "@/lib/club-context";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileSpreadsheet, Printer, Share2 } from "lucide-react";
@@ -67,252 +68,10 @@ type PrintSections = {
 };
 
 
-const HISTORY_ORDER = [
-  "Sanabria",
-  "Pavon",
-  "Coronel Sabina",
-  "Gomez",
-  "Zacmon",
-  "Puentes",
-  "Lopez Camila",
-  "Acuña",
-  "Cardenas",
-  "Arias",
-  "Barrios",
-  "Romeo",
-  "Castillo",
-  "Lopez Belen",
-  "Pereyra",
-  "Muzio",
-  "Curril",
-  "Salinas",
-  "Molina",
-  "Villalba",
-  "Barrera",
-  "Vidal",
-  "Pafundi",
-  "Ledesma",
-  "Godoy",
-  "Gonzalez",
-  "Mereles",
-  "Coronel Florencia",
-  "Rodriguez",
-  "Altamirano",
-] as const;
 
 
-const HISTORICAL_SUM6: Record<string, HistoricalSum6> = {
-  sanabria: {
-    inicio: 52,
-    abril: 46.5,
-    junio: 48,
-    julio: 49,
-    agosto: 49,
-  },
-  pavon: {
-    inicio: 53.5,
-    abril: 47,
-    junio: 49,
-    julio: 51.5,
-    agosto: 52,
-  },
-  "coronel sabina": {
-    inicio: 67.5,
-    abril: 64,
-    junio: 62.5,
-    julio: 66,
-    agosto: 60,
-  },
-  gomez: {
-    inicio: 69,
-    abril: null,
-    junio: 71,
-    julio: 75,
-    agosto: 83,
-  },
-  zacmon: {
-    inicio: 71,
-    abril: 62,
-    junio: 59,
-    julio: 59,
-    agosto: 55.5,
-  },
-  puentes: {
-    inicio: 72.5,
-    abril: 56,
-    junio: 54,
-    julio: 54.5,
-    agosto: 53,
-  },
-  "lopez camila": {
-    inicio: 73,
-    abril: 66.5,
-    junio: 65,
-    julio: 62,
-    agosto: 57.5,
-  },
-  acuna: {
-    inicio: 73.5,
-    abril: 60,
-    junio: 59,
-    julio: 67.5,
-    agosto: 63.5,
-  },
-  cardenas: {
-    inicio: 73.5,
-    abril: 62.5,
-    junio: 60,
-    julio: 57.5,
-    agosto: 57.5,
-  },
-  arias: {
-    inicio: 74.5,
-    abril: 59,
-    junio: 59,
-    julio: 60.5,
-    agosto: 57.5,
-  },
-  barrios: {
-    inicio: null,
-    abril: null,
-    junio: null,
-    julio: null,
-    agosto: 63,
-  },
-  romeo: {
-    inicio: null,
-    abril: null,
-    junio: null,
-    julio: null,
-    agosto: 66,
-  },
-  castillo: {
-    inicio: 76,
-    abril: 63,
-    junio: null,
-    julio: null,
-    agosto: 68.5,
-  },
-  "lopez belen": {
-    inicio: 81.5,
-    abril: 72.5,
-    junio: 75.5,
-    julio: 79.5,
-    agosto: 72.5,
-  },
-  pereyra: {
-    inicio: 84.5,
-    abril: null,
-    junio: null,
-    julio: null,
-    agosto: null,
-  },
-  muzio: {
-    inicio: 85.5,
-    abril: 74.5,
-    junio: 71.5,
-    julio: 72.5,
-    agosto: 65,
-  },
-  curril: {
-    inicio: 86.5,
-    abril: 76,
-    junio: 69.5,
-    julio: 73,
-    agosto: 66,
-  },
-  salinas: {
-    inicio: 86.5,
-    abril: 78.5,
-    junio: 76,
-    julio: 81,
-    agosto: 78.5,
-  },
-  molina: {
-    inicio: 87,
-    abril: 68.5,
-    junio: 67,
-    julio: 71.5,
-    agosto: 68.5,
-  },
-  villalba: {
-    inicio: 87.5,
-    abril: 78,
-    junio: 74.5,
-    julio: 83,
-    agosto: 81,
-  },
-  barrera: {
-    inicio: 88.5,
-    abril: 83,
-    junio: 78,
-    julio: 82,
-    agosto: 75.5,
-  },
-  vidal: {
-    inicio: 90,
-    abril: 70,
-    junio: 68.5,
-    julio: 69.5,
-    agosto: 67.5,
-  },
-  pafundi: {
-    inicio: 91,
-    abril: 77,
-    junio: 76,
-    julio: 83,
-    agosto: 77.5,
-  },
-  ledesma: {
-    inicio: 96.5,
-    abril: 82,
-    junio: 77,
-    julio: 78.5,
-    agosto: 73,
-  },
-  godoy: {
-    inicio: 106,
-    abril: 87.5,
-    junio: null,
-    julio: null,
-    agosto: 93,
-  },
-  gonzalez: {
-    inicio: 109.5,
-    abril: 92.5,
-    junio: 91,
-    julio: 94.5,
-    agosto: 92,
-  },
-  mereles: {
-    inicio: 116,
-    abril: 94,
-    junio: 89,
-    julio: 91,
-    agosto: 83,
-  },
-  "coronel florencia": {
-    inicio: 116,
-    abril: 90.5,
-    junio: 81.5,
-    julio: 83.5,
-    agosto: 79,
-  },
-  rodriguez: {
-    inicio: null,
-    abril: 112,
-    junio: 100,
-    julio: 100.5,
-    agosto: 95,
-  },
-  altamirano: {
-    inicio: 121,
-    abril: 107.5,
-    junio: 102,
-    julio: 109,
-    agosto: 105,
-  },
-};
+
+
 
 
 function normalizeName(value: string) {
@@ -346,14 +105,14 @@ function nameMatches(
 
 function historicalFor(name: string) {
   const key = Object.keys(
-    HISTORICAL_SUM6,
+    legacyData<Record<string, HistoricalSum6>>("HISTORICAL_SUM6", {}),
   ).find((reference) =>
     nameMatches(name, reference),
   );
 
 
   return key
-    ? HISTORICAL_SUM6[key]
+    ? legacyData<Record<string, HistoricalSum6>>("HISTORICAL_SUM6", {})[key]
     : null;
 }
 
@@ -826,7 +585,8 @@ function InformeGrupal() {
 
   const groupSummaryRows =
     useMemo(() => {
-      return HISTORY_ORDER.map(
+      const order=legacyData<string[]>("HISTORY_ORDER", []);
+      return (order.length?order:(players??[]).map(p=>p.name)).map(
         (name) => {
           const player = (
             players ?? []
@@ -859,9 +619,10 @@ function InformeGrupal() {
             );
 
 
-          if (!history) {
+          if (!history && order.length) {
             return null;
           }
+          const safeHistory=history??{inicio:null,abril:null,junio:null,julio:null,agosto:null};
 
 
           const septemberControl =
@@ -905,7 +666,7 @@ function InformeGrupal() {
 
           return {
             player,
-            ...history,
+            ...safeHistory,
             october,
             november,
             dynamicMonths,
@@ -918,10 +679,10 @@ function InformeGrupal() {
             target,
             vsAugust:
               september !== null &&
-              history.agosto !== null
+              safeHistory.agosto !== null
                 ? diff(
                     september,
-                    history.agosto,
+                    safeHistory.agosto,
                   )
                 : null,
             vsTarget: october !== null && target !== null ? diff(october, target) : null,

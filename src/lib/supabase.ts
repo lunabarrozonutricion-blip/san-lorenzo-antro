@@ -31,6 +31,6 @@ async function clubFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
 export const supabase: SupabaseClient | null = supabaseConfigured
   ? createClient(supabaseUrl!, supabaseKey!, {
       global: { fetch: clubFetch, headers: { "X-Client-Info": `clubes:${activeClub.id}` } },
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     })
   : null;

@@ -1,434 +1,179 @@
-import { selectedClub, leaveClub, isLegacyClub } from "@/lib/club-context";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { clearLegacyData, loadLegacyData } from "@/lib/legacy-data";
+import { ProfessionalContext, type ProfessionalAccess } from "@/lib/professional-access";
+import { selectedClub, leaveClub } from "@/lib/club-context";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
-import type {
-  Session,
-} from "@supabase/supabase-js";
+import type { Session } from "@supabase/supabase-js";
 
-import {
-  Cloud,
-  LogOut,
-  RefreshCw,
-} from "lucide-react";
+import { Cloud, LogOut, RefreshCw } from "lucide-react";
 
-import {
-  supabase,
-  supabaseConfigured,
-} from "@/lib/supabase";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
 
-import {
-  hasLocalData,
-  syncCloudToLocal,
-} from "@/lib/cloud-sync";
+import { syncCloudToLocal } from "@/lib/cloud-sync";
 
-import {
-  useHydrated,
-} from "@/components/client-only";
+import { useHydrated } from "@/components/client-only";
 
 /* ============================================================
    AUTH GATE
 ============================================================ */
 
-export function AuthGate({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const hydrated =
-    useHydrated();
-
-  const [
-    session,
-    setSession,
-  ] =
-    useState<Session | null>(
-      null,
-    );
-
-  const [
-    checking,
-    setChecking,
-  ] =
-    useState(true);
-
-  const [
-    syncing,
-    setSyncing,
-  ] =
-    useState(false);
-
-  const [
-    syncMessage,
-    setSyncMessage,
-  ] =
-    useState(
-      "Preparando datos...",
-    );
-
-  const [
-    syncError,
-    setSyncError,
-  ] =
-    useState<
-      string | null
-    >(null);
-
-  const [
-    canUseLocalCopy,
-    setCanUseLocalCopy,
-  ] =
-    useState(false);
-
-  const [
-    localMode,
-    setLocalMode,
-  ] =
-    useState(false);
-
-  const mounted =
-    useRef(true);
-
-  /*
-   * Evita repetir una sincronización
-   * completa por eventos internos como
-   * la renovación automática del token.
-   */
-  const syncedUserId =
-    useRef<
-      string | null
-    >(null);
-
-  async function prepareSession(
-    nextSession:
-      | Session
-      | null,
-    force = false,
-  ) {
-    if (
-      !mounted.current
-    ) {
-      return;
+export function AuthGate({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
+  const [session, setSession] = useState<Session | null>(null);
+  const [access, setAccess] = useState<ProfessionalAccess | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [error, setError] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [syncError, setSyncError] = useState("");
+  const identity = useRef<string | null>(null);
+  const synced = useRef<string | null>(null);
+  const generation = useRef(0);
+  const inFlight = useRef(false);
+  async function verify(next: Session | null, force = false) {
+    const id = next?.user.id ?? null;
+    if (identity.current === id && inFlight.current && !force) return;
+    inFlight.current = true;
+    if (identity.current !== id) {
+      clearLegacyData();
+      identity.current = id;
+      setAccess(null);
+      synced.current = null;
+      setSyncError("");
+      setChecking(true);
     }
-
-    setSession(
-      nextSession,
-    );
-
-    if (!nextSession) {
-      syncedUserId.current =
-        null;
-
-      setSyncing(false);
-      setSyncError(null);
-      setCanUseLocalCopy(
-        false,
-      );
-      setLocalMode(false);
+    const version = ++generation.current;
+    setSession(next);
+    if (!next || !supabase) {
+      inFlight.current = false;
       setChecking(false);
-
       return;
     }
-
-    if (!selectedClub) {
-      setChecking(false);
-      setSyncing(false);
-      return;
-    }
-
-    /*
-     * Si ya sincronizamos este mismo
-     * usuario durante esta apertura,
-     * no volvemos a hacerlo por una
-     * simple renovación del token.
-     */
-    if (
-      !force &&
-      syncedUserId.current ===
-        nextSession.user.id
-    ) {
-      setChecking(false);
-
-      return;
-    }
-
-    setChecking(false);
-    setSyncError(null);
-    setCanUseLocalCopy(
-      false,
-    );
-    setLocalMode(false);
-
-    /* ========================================================
-       SIN INTERNET
-    ======================================================== */
-
-    if (
-      typeof navigator !==
-        "undefined" &&
-      !navigator.onLine
-    ) {
-      const local =
-        await hasLocalData();
-
-      if (
-        !mounted.current
-      ) {
-        return;
-      }
-
-      if (local) {
-        /*
-         * Este dispositivo ya posee
-         * una copia local anterior.
-         *
-         * Permitimos trabajar con ella.
-         */
-        syncedUserId.current =
-          nextSession.user.id;
-
-        setLocalMode(true);
-        setSyncing(false);
-
-        return;
-      }
-
-      setSyncing(false);
-
-      setSyncError(
-        "Este dispositivo todavía no tiene una copia de los datos y no hay conexión a internet.",
-      );
-
-      return;
-    }
-
-    /* ========================================================
-       SINCRONIZAR SUPABASE -> DISPOSITIVO
-    ======================================================== */
-
     try {
-      setSyncing(true);
-
-      setSyncMessage(
-        "Conectando con Supabase...",
-      );
-
-      if (!isLegacyClub) {
-        const { data, error } = await supabase!.from("clubs").select("id").eq("id", selectedClub.id).maybeSingle();
-        if (error || !data) { leaveClub(); return; }
-      }
-      await syncCloudToLocal(
-        (message) => {
-          if (
-            mounted.current
-          ) {
-            setSyncMessage(
-              message,
-            );
-          }
-        },
-      );
-
-      if (
-        !mounted.current
-      ) {
+      const { data, error } = await supabase.rpc("my_professional_access");
+      if (version !== generation.current) return;
+      if (error || !data) throw Error("No se pudo verificar el acceso.");
+      const a = data as ProfessionalAccess;
+      setAccess(a);
+      setError("");
+      if (a.status !== "active") {
+        clearLegacyData();
+        synced.current = null;
+        setChecking(false);
+        setSyncing(false);
         return;
       }
-
-      syncedUserId.current =
-        nextSession.user.id;
-
-      setSyncing(false);
-      setSyncError(null);
-      setLocalMode(false);
-    } catch (error) {
-      console.error(
-        error,
-      );
-
-      const local =
-        await hasLocalData();
-
-      if (
-        !mounted.current
-      ) {
-        return;
+      if (selectedClub && (force || synced.current !== id)) {
+        setSyncing(true);
+        setSyncError("");
+        const { data: club, error } = await supabase
+          .from("clubs")
+          .select("id")
+          .eq("id", selectedClub.id)
+          .maybeSingle();
+        if (version !== generation.current) return;
+        if (error) throw Error("No se pudo comprobar el club.");
+        if (!club) {
+          leaveClub();
+          return;
+        }
+        try {
+          await loadLegacyData();
+          await syncCloudToLocal();
+          if (version !== generation.current) return;
+          synced.current = id;
+        } catch (e) {
+          if (version === generation.current)
+            setSyncError(e instanceof Error ? e.message : "No se pudieron actualizar los datos.");
+        } finally {
+          if (version === generation.current) setSyncing(false);
+        }
       }
-
-      setSyncing(false);
-
-      setCanUseLocalCopy(
-        local,
-      );
-
-      setSyncError(
-        error instanceof Error
-          ? error.message
-          : "No se pudieron actualizar los datos desde Supabase.",
-      );
+    } catch (e) {
+      if (version === generation.current) {
+        clearLegacyData();
+        synced.current = null;
+        setAccess(null);
+        setError("No pudimos verificar tu suscripción. Conectate a internet e intentá nuevamente.");
+        setSyncing(false);
+      }
+    } finally {
+      if (version === generation.current) {
+        inFlight.current = false;
+        setChecking(false);
+      }
     }
   }
-
-  /* ==========================================================
-     INICIALIZAR SESIÓN
-  ========================================================== */
-
   useEffect(() => {
-    mounted.current =
-      true;
-
     if (!supabase) {
       setChecking(false);
-
-      return () => {
-        mounted.current =
-          false;
-      };
+      return;
     }
-
-    void (async () => {
-      const {
-        data,
-        error,
-      } =
-        await supabase.auth.getSession();
-
-      if (
-        !mounted.current
-      ) {
-        return;
-      }
-
-      if (error) {
-        console.error(
-          error,
-        );
-
-        setChecking(false);
-
-        return;
-      }
-
-      await prepareSession(
-        data.session,
-      );
-    })();
-
-    const {
-      data: listener,
-    } =
-      supabase.auth.onAuthStateChange(
-        (
-          event,
-          nextSession,
-        ) => {
-          /*
-           * TOKEN_REFRESHED ocurre
-           * periódicamente y no requiere
-           * volver a descargar toda la base.
-           */
-          if (
-            event ===
-            "TOKEN_REFRESHED"
-          ) {
-            setSession(
-              nextSession,
-            );
-
-            return;
-          }
-
-          void prepareSession(
-            nextSession,
-          );
-        },
-      );
-
+    let alive = true;
+    let current: Session | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      current = next;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (alive) void verify(next);
+      }, 0);
+    });
+    const refresh = () => {
+      if (alive && current) void verify(current);
+    };
+    const interval = setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
     return () => {
-      mounted.current =
-        false;
-
+      alive = false;
+      generation.current++;
+      inFlight.current = false;
+      if (timer) clearTimeout(timer);
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
       listener.subscription.unsubscribe();
     };
   }, []);
-
-  /* ==========================================================
-     PANTALLAS INTERMEDIAS
-  ========================================================== */
-
-  if (
-    !hydrated ||
-    checking
-  ) {
-    return null;
-  }
-
-  if (!session) {
+  if (!hydrated || checking) return <SyncScreen message="Verificando acceso…" />;
+  if (!session) return <LoginScreen />;
+  if (!access || access.status !== "active") {
+    const labels: Record<string, string> = {
+      pending: "Solicitud pendiente de aprobación",
+      rejected: "Solicitud no aprobada",
+      suspended: "Acceso suspendido",
+      expired: "Suscripción vencida",
+    };
     return (
-      <LoginScreen />
+      <main className="flex min-h-screen items-center justify-center p-5">
+        <section className="w-full max-w-md rounded-2xl border bg-card p-6 text-center">
+          <h1 className="text-xl font-bold">
+            {access ? labels[access.status] || "Acceso no habilitado" : "Verificación de acceso"}
+          </h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {error ||
+              "Tu cuenta no tiene acceso activo. Contactá a la administración para conocer el estado de tu solicitud o renovar tu suscripción."}
+          </p>
+          <button
+            className="mt-5 w-full rounded-lg bg-primary p-3 text-primary-foreground"
+            onClick={() => void verify(session, true)}
+          >
+            Comprobar estado
+          </button>
+          <SignOutButton />
+        </section>
+      </main>
     );
   }
-
-  if (syncing) {
-    return (
-      <SyncScreen
-        message={
-          syncMessage
-        }
-      />
-    );
-  }
-
-  if (
-    syncError &&
-    !localMode
-  ) {
+  if (syncing) return <SyncScreen message="Actualizando datos del club…" />;
+  if (syncError)
     return (
       <SyncErrorScreen
-        message={
-          syncError
-        }
-        canUseLocalCopy={
-          canUseLocalCopy
-        }
-        onRetry={() => {
-          void prepareSession(
-            session,
-            true,
-          );
-        }}
-        onUseLocal={() => {
-          syncedUserId.current =
-            session.user.id;
-
-          setLocalMode(
-            true,
-          );
-
-          setSyncError(
-            null,
-          );
-        }}
+        message={syncError}
+        canUseLocalCopy={false}
+        onRetry={() => void verify(session, true)}
+        onUseLocal={() => {}}
       />
     );
-  }
-
-  return (
-    <>
-      {localMode && (
-        <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900">
-          Sin conexión: usando la copia guardada en este dispositivo.
-        </div>
-      )}
-
-      {children}
-    </>
-  );
+  return <ProfessionalContext.Provider value={access}>{children}</ProfessionalContext.Provider>;
 }
 
 /* ============================================================
@@ -436,35 +181,20 @@ export function AuthGate({
 ============================================================ */
 
 function LoginScreen() {
-  const [
-    email,
-    setEmail,
-  ] =
-    useState("");
+  const [register, setRegister] = useState(false);
+  const [name, setName] = useState("");
+  const [license, setLicense] = useState("");
+  const [notice, setNotice] = useState("");
 
-  const [
-    password,
-    setPassword,
-  ] =
-    useState("");
+  const [email, setEmail] = useState("");
 
-  const [
-    error,
-    setError,
-  ] =
-    useState<
-      string | null
-    >(null);
+  const [password, setPassword] = useState("");
 
-  const [
-    loading,
-    setLoading,
-  ] =
-    useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  async function submit(
-    e: FormEvent,
-  ) {
+  const [loading, setLoading] = useState(false);
+
+  async function submit(e: FormEvent) {
     e.preventDefault();
 
     if (!supabase) {
@@ -473,31 +203,38 @@ function LoginScreen() {
 
     setError(null);
     setLoading(true);
-
-    const {
-      error:
-        signInError,
-    } =
-      await supabase.auth.signInWithPassword(
-        {
-          email:
-            email.trim(),
-
-          password,
+    if (register) {
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: { full_name: name.trim(), license: license.trim() },
+          emailRedirectTo: "https://san-lorenzo-antro.lovable.app/",
         },
+      });
+      setLoading(false);
+      if (error) {
+        setError("No se pudo registrar. Verificá los datos o iniciá sesión si ya tenés cuenta.");
+        return;
+      }
+      setNotice(
+        "Solicitud enviada. Si recibís un correo de confirmación, confirmá tu dirección. Tu acceso estará disponible cuando la administración lo apruebe.",
       );
+      setRegister(false);
+      setPassword("");
+      return;
+    }
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+
+      password,
+    });
 
     setLoading(false);
 
-    if (
-      signInError
-    ) {
+    if (signInError) {
       setError(
-        signInError.message
-          .toLowerCase()
-          .includes(
-            "invalid",
-          )
+        signInError.message.toLowerCase().includes("invalid")
           ? "Email o contraseña incorrectos."
           : navigator.onLine
             ? "No se pudo iniciar sesión. Intentá nuevamente."
@@ -518,13 +255,9 @@ function LoginScreen() {
             />
           </div>
 
-          <h1 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide">
-            Clubes
-          </h1>
+          <h1 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide">Clubes</h1>
 
-          <p className="mt-1 text-sm text-white/80">
-            Gestión nutricional deportiva
-          </p>
+          <p className="mt-1 text-sm text-white/80">Gestión nutricional deportiva</p>
         </div>
 
         <div className="flex h-1.5">
@@ -537,74 +270,84 @@ function LoginScreen() {
             Falta configurar la conexión de inicio de sesión.
           </p>
         ) : (
-          <form
-            onSubmit={
-              submit
-            }
-            className="space-y-4 p-6"
-          >
+          <form onSubmit={submit} className="space-y-4 p-6">
+            {notice && (
+              <p role="status" className="rounded-lg bg-muted p-3 text-sm">
+                {notice}
+              </p>
+            )}
+            {register && (
+              <>
+                <h2 className="font-semibold">Solicitar acceso profesional</h2>
+                <label className="block text-sm">
+                  Nombre y apellido
+                  <input
+                    required
+                    maxLength={150}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="mt-1 w-full rounded-lg border bg-background p-3"
+                  />
+                </label>
+                <label className="block text-sm">
+                  Matrícula profesional
+                  <input
+                    required
+                    maxLength={100}
+                    value={license}
+                    onChange={(e) => setLicense(e.target.value)}
+                    className="mt-1 w-full rounded-lg border bg-background p-3"
+                  />
+                </label>
+              </>
+            )}
             <label className="block">
-              <span className="text-sm font-medium">
-                Email
-              </span>
+              <span className="text-sm font-medium">Email</span>
 
               <input
                 type="email"
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(
-                  e,
-                ) =>
-                  setEmail(
-                    e.target
-                      .value,
-                  )
-                }
+                onChange={(e) => setEmail(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </label>
 
             <label className="block">
-              <span className="text-sm font-medium">
-                Contraseña
-              </span>
+              <span className="text-sm font-medium">Contraseña</span>
 
               <input
                 type="password"
                 required
-                autoComplete="current-password"
-                value={
-                  password
-                }
-                onChange={(
-                  e,
-                ) =>
-                  setPassword(
-                    e.target
-                      .value,
-                  )
-                }
+                autoComplete={register ? "new-password" : "current-password"}
+                minLength={register ? 8 : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </label>
 
-            {error && (
-              <p className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
 
             <button
               type="submit"
-              disabled={
-                loading
-              }
+              disabled={loading}
               className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
             >
-              {loading
-                ? "Ingresando…"
-                : "Iniciar sesión"}
+              {loading ? "Ingresando…" : register ? "Enviar solicitud" : "Iniciar sesión"}
+            </button>
+            <button
+              type="button"
+              className="w-full rounded-lg border p-3 text-sm"
+              onClick={() => {
+                setRegister(!register);
+                setError(null);
+                setNotice("");
+                setPassword("");
+              }}
+            >
+              {register ? "Volver a iniciar sesión" : "Solicitar acceso a la plataforma"}
             </button>
           </form>
         )}
@@ -617,11 +360,7 @@ function LoginScreen() {
    SINCRONIZANDO
 ============================================================ */
 
-function SyncScreen({
-  message,
-}: {
-  message: string;
-}) {
+function SyncScreen({ message }: { message: string }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-7 text-center shadow-xl">
@@ -629,19 +368,13 @@ function SyncScreen({
           <Cloud className="h-7 w-7" />
         </div>
 
-        <h2 className="mt-4 font-display text-xl font-semibold">
-          Actualizando datos
-        </h2>
+        <h2 className="mt-4 font-display text-xl font-semibold">Actualizando datos</h2>
 
-        <p className="mt-2 text-sm text-muted-foreground">
-          {message}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
 
         <RefreshCw className="mx-auto mt-5 h-5 w-5 animate-spin text-primary" />
 
-        <p className="mt-4 text-xs text-muted-foreground">
-          No cierres la aplicación.
-        </p>
+        <p className="mt-4 text-xs text-muted-foreground">No cierres la aplicación.</p>
       </div>
     </div>
   );
@@ -665,19 +398,13 @@ function SyncErrorScreen({
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-5">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 shadow-xl">
-        <h2 className="font-display text-xl font-semibold">
-          No se pudieron actualizar los datos
-        </h2>
+        <h2 className="font-display text-xl font-semibold">No se pudieron actualizar los datos</h2>
 
-        <p className="mt-2 text-sm text-muted-foreground">
-          {message}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
 
         <button
           type="button"
-          onClick={
-            onRetry
-          }
+          onClick={onRetry}
           className="mt-5 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
         >
           Reintentar
@@ -686,9 +413,7 @@ function SyncErrorScreen({
         {canUseLocalCopy && (
           <button
             type="button"
-            onClick={
-              onUseLocal
-            }
+            onClick={onUseLocal}
             className="mt-2 w-full rounded-lg border border-input bg-background px-4 py-3 text-sm font-semibold"
           >
             Usar copia local
@@ -709,11 +434,7 @@ export function SignOutButton() {
       return;
     }
 
-    if (
-      !window.confirm(
-        "¿Cerrar sesión?",
-      )
-    ) {
+    if (!window.confirm("¿Cerrar sesión?")) {
       return;
     }
 
@@ -724,9 +445,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      onClick={
-        signOut
-      }
+      onClick={signOut}
       className="mt-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground"
     >
       <LogOut className="h-3.5 w-3.5" />

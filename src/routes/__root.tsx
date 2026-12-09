@@ -22,7 +22,7 @@ import { AuthGate } from "../components/auth-gate";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const OFFLINE_CACHE_NAME = "clubes-v16";
+const OFFLINE_CACHE_NAME = "clubes-v17";
 
 async function cacheLoadedAssets() {
   if (!("caches" in window) || !navigator.onLine) {

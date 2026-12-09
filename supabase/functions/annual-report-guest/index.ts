@@ -48,6 +48,8 @@ Deno.serve(async(req)=>{
  if(!/^(san-lorenzo|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.test(clubId)) return json({error:"Enlace inválido"},400);
  const owner=String(body.ownerId??"");
  if(!/^[0-9a-f]{8}-[0-9a-f-]{27,36}$/i.test(owner)) return json({error:"Enlace inválido"},400);
+ const {data:allowed,error:accessError}=await admin.rpc("professional_allowed",{p_user:owner});
+ if(accessError||!allowed) return json({error:"Acceso no habilitado"},403);
  const {data:club,error:clubError}=await admin.from("clubs").select("name,category").eq("owner_id",owner).eq("id",clubId).maybeSingle();
  if(clubError||!club) return json({error:"El informe compartido no está disponible"},403);
  if(action==="configure"){

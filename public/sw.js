@@ -1,4 +1,4 @@
-const CACHE_NAME = "clubes-v16"
+const CACHE_NAME = "clubes-v17"
 
 const APP_SHELL = [
   "/",

@@ -1,3 +1,4 @@
+import { legacyData } from "@/lib/legacy-data";
 import { isLegacyClub } from "./club-context";
 import type { Player } from "./types";
 
@@ -21,25 +22,7 @@ export interface HistoricalBest2025 {
   sum6: number;
 }
 
-export const HISTORICAL_BEST_2025: HistoricalBest2025[] = [
-  { key: "barrera", label: "Barrera", period: "Noviembre 2do control 2025", weight: 77.2, sum6: 75 },
-  { key: "coronel sabina", label: "Coronel Sabina", period: "Noviembre 2025", weight: 52.2, sum6: 58.5 },
-  { key: "coronel florencia", label: "Coronel Florencia", period: "Septiembre 2025", weight: 55.4, sum6: 76 },
-  { key: "gomez", label: "Gomez", period: "Septiembre 2025", weight: 53.2, sum6: 57.5 },
-  { key: "molina", label: "Molina", period: "Septiembre 2025", weight: 56.2, sum6: 70 },
-  { key: "puentes", label: "Puentes", period: "Noviembre 2do control 2025", weight: 53.6, sum6: 58 },
-  { key: "vidal", label: "Vidal", period: "Noviembre 2do control 2025", weight: 65.2, sum6: 63.5 },
-  { key: "zacmon", label: "Zacmon", period: "Noviembre 2do control 2025", weight: 55.9, sum6: 51 },
-  { key: "pafundi", label: "Pafundi", period: "Noviembre 2do control 2025", weight: 59.0, sum6: 58.5 },
-  { key: "sanabria", label: "Sanabria", period: "Noviembre 2do control 2025", weight: 53.1, sum6: 45 },
-  { key: "muzio", label: "Muzio", period: "Septiembre 2025", weight: 63.6, sum6: 68 },
-  { key: "gonzalez", label: "Gonzalez", period: "Septiembre 2025", weight: 66.5, sum6: 75 },
-  { key: "mereles", label: "Mereles", period: "Optimización Agosto 2025", weight: 73.6, sum6: 85 },
-  { key: "lopez belen", label: "Lopez Belen", period: "Julio Pretemporada 2025", weight: 60.1, sum6: 75 },
-  { key: "salinas", label: "Salinas", period: "Optimización Agosto 2025", weight: 65.3, sum6: 69 },
-  { key: "castillo", label: "Castillo", period: "Agosto 2025", weight: 57.7, sum6: 58 },
-  { key: "pereyra", label: "Pereyra Solana", period: "Marzo 2025", weight: 70.0, sum6: 62 },
-];
+
 
 /** Normaliza: minúsculas, sin tildes, sin espacios extra. */
 export function normalizeName(s: string): string {
@@ -64,7 +47,7 @@ export function best2025ForPlayer(
   const name = normalizeName(player.name);
   const tokens = new Set(name.split(" "));
 
-  for (const ref of HISTORICAL_BEST_2025) {
+  for (const ref of legacyData<HistoricalBest2025[]>("HISTORICAL_BEST_2025", [])) {
     const refTokens = ref.key.split(" ");
     if (refTokens.every((t) => tokens.has(t))) return ref;
   }

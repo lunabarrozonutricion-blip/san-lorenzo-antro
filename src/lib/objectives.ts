@@ -1,3 +1,4 @@
+import { legacyData } from "@/lib/legacy-data";
 import { isLegacyClub } from "./club-context";
 import { db, nowISO } from "./db";
 import type {
@@ -5,26 +6,7 @@ import type {
   Player,
 } from "./types";
 
-const SEPTEMBER_SUM6_TARGETS: Record<string, number> = {
-  acuna: 60,
-  altamirano: 99,
-  barrera: 71.5,
-  castillo: 64.5,
-  "coronel florencia": 75,
-  curril: 65,
-  gomez: 78,
-  gonzalez: 88,
-  godoy: 88,
-  ledesma: 71,
-  "lopez belen": 68,
-  mereles: 79,
-  muzio: 63,
-  pafundi: 73.5,
-  rodriguez: 90,
-  salinas: 75,
-  vidal: 67,
-  villalba: 77,
-};
+
 
 const MONTHS = [
   "Enero",
@@ -65,11 +47,11 @@ function nameMatches(playerName: string, referenceName: string) {
 
 export function initialSeptemberTargetFor(name: string) {
   if (!isLegacyClub) return null;
-  const key = Object.keys(SEPTEMBER_SUM6_TARGETS).find(
+  const key = Object.keys(legacyData<Record<string, number>>("SEPTEMBER_SUM6_TARGETS", {})).find(
     (reference) => nameMatches(name, reference),
   );
 
-  return key ? SEPTEMBER_SUM6_TARGETS[key] : null;
+  return key ? legacyData<Record<string, number>>("SEPTEMBER_SUM6_TARGETS", {})[key] : null;
 }
 
 export function objectivePeriodLabel(key: string) {
