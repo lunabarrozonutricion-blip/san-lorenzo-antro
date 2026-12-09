@@ -1,3 +1,4 @@
+import { rememberSession, setRememberSession } from "@/lib/session-storage";
 import { clearLegacyData, loadLegacyData } from "@/lib/legacy-data";
 import { ProfessionalContext, type ProfessionalAccess } from "@/lib/professional-access";
 import { selectedClub, leaveClub } from "@/lib/club-context";
@@ -5,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 
 import type { Session } from "@supabase/supabase-js";
 
-import { Cloud, LogOut, RefreshCw } from "lucide-react";
+import { Cloud, LogOut, RefreshCw, Eye, EyeOff } from "lucide-react";
 
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 
@@ -143,7 +144,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       expired: "Suscripción vencida",
     };
     return (
-      <main className="flex min-h-screen items-center justify-center p-5">
+      <main className="platform-theme bg-background text-foreground flex min-h-screen items-center justify-center p-5">
         <section className="w-full max-w-md rounded-2xl border bg-card p-6 text-center">
           <h1 className="text-xl font-bold">
             {access ? labels[access.status] || "Acceso no habilitado" : "Verificación de acceso"}
@@ -158,7 +159,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           >
             Comprobar estado
           </button>
-          <SignOutButton />
+          <SignOutButton platform />
         </section>
       </main>
     );
@@ -182,6 +183,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function LoginScreen() {
   const [register, setRegister] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  useEffect(() => setRemember(rememberSession()), []);
   const [name, setName] = useState("");
   const [license, setLicense] = useState("");
   const [notice, setNotice] = useState("");
@@ -203,6 +207,7 @@ function LoginScreen() {
 
     setError(null);
     setLoading(true);
+    setRememberSession(remember);
     if (register) {
       const { error } = await supabase.auth.signUp({
         email: email.trim(),
@@ -244,33 +249,33 @@ function LoginScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
-      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
-        <div className="flex flex-col items-center bg-gradient-to-br from-primary via-primary to-accent px-6 py-8 text-center text-white">
-          <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white p-3 shadow-xl">
-            <img
-              src="/club-default.svg"
-              alt="Clubes"
-              className="max-h-full max-w-full object-contain"
-            />
-          </div>
-
-          <h1 className="mt-5 font-display text-2xl font-bold uppercase tracking-wide">Clubes</h1>
-
-          <p className="mt-1 text-sm text-white/80">Gestión nutricional deportiva</p>
+    <div className="platform-theme flex min-h-screen items-center justify-center bg-background text-foreground px-4 py-8">
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card shadow-xl">
+        <div className="flex flex-col items-center bg-[#102820] px-6 py-9 text-center text-white">
+          <img src="/clubes-brand.svg" alt="" className="h-20 w-20" />
+          <h1 className="mt-4 text-4xl font-bold tracking-tight">
+            clubes<span className="text-[#c6f46b]">.</span>
+          </h1>
+          <p className="mt-2 text-sm font-medium text-[#c6f46b]">
+            Nutrición · Deporte · Rendimiento
+          </p>
         </div>
-
-        <div className="flex h-1.5">
-          <div className="w-1/2 bg-primary" />
-          <div className="w-1/2 bg-accent" />
-        </div>
-
         {!supabaseConfigured ? (
           <p className="p-6 text-sm text-muted-foreground">
             Falta configurar la conexión de inicio de sesión.
           </p>
         ) : (
-          <form onSubmit={submit} className="space-y-4 p-6">
+          <form onSubmit={submit} className="space-y-4 p-6 sm:p-8">
+            <div>
+              <h2 className="text-2xl font-bold">
+                {register ? "Solicitar acceso" : "Iniciar sesión"}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {register
+                  ? "Completá tus datos profesionales. Tu solicitud estará sujeta a aprobación."
+                  : "Tu espacio de gestión nutricional deportiva."}
+              </p>
+            </div>
             {notice && (
               <p role="status" className="rounded-lg bg-muted p-3 text-sm">
                 {notice}
@@ -278,7 +283,6 @@ function LoginScreen() {
             )}
             {register && (
               <>
-                <h2 className="font-semibold">Solicitar acceso profesional</h2>
                 <label className="block text-sm">
                   Nombre y apellido
                   <input
@@ -302,10 +306,11 @@ function LoginScreen() {
               </>
             )}
             <label className="block">
-              <span className="text-sm font-medium">Email</span>
+              <span className="text-sm font-medium">Correo electrónico</span>
 
               <input
                 type="email"
+                placeholder="Ingresá tu correo"
                 required
                 autoComplete="email"
                 value={email}
@@ -317,29 +322,54 @@ function LoginScreen() {
             <label className="block">
               <span className="text-sm font-medium">Contraseña</span>
 
-              <input
-                type="password"
-                required
-                autoComplete={register ? "new-password" : "current-password"}
-                minLength={register ? 8 : undefined}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Ingresá tu contraseña"
+                  required
+                  autoComplete={register ? "new-password" : "current-password"}
+                  minLength={register ? 8 : undefined}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-input bg-background px-3 pr-12 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-2 top-2 p-2 text-muted-foreground"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
             </label>
+            {!register && (
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="h-4 w-4 accent-[#204537]"
+                />{" "}
+                Mantener sesión iniciada
+              </label>
+            )}
 
             {error && <p className="text-sm text-destructive">{error}</p>}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+              className="w-full rounded-xl bg-primary px-4 py-3.5 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
             >
               {loading ? "Ingresando…" : register ? "Enviar solicitud" : "Iniciar sesión"}
             </button>
+            <p className="border-t pt-4 text-center text-sm text-muted-foreground">
+              {register ? "¿Ya tenés cuenta?" : "¿Todavía no tenés una cuenta?"}
+            </p>
             <button
               type="button"
-              className="w-full rounded-lg border p-3 text-sm"
+              className="w-full rounded-xl border border-primary p-3 font-semibold text-primary hover:bg-muted"
               onClick={() => {
                 setRegister(!register);
                 setError(null);
@@ -347,7 +377,7 @@ function LoginScreen() {
                 setPassword("");
               }}
             >
-              {register ? "Volver a iniciar sesión" : "Solicitar acceso a la plataforma"}
+              {register ? "Volver a iniciar sesión" : "Registrarse"}
             </button>
           </form>
         )}
@@ -428,17 +458,30 @@ function SyncErrorScreen({
    CERRAR SESIÓN
 ============================================================ */
 
-export function SignOutButton() {
+export function SignOutButton({
+  platform = false,
+  label = "Cerrar sesión",
+}: { platform?: boolean; label?: string } = {}) {
   async function signOut() {
     if (!supabase) {
       return;
     }
 
-    if (!window.confirm("¿Cerrar sesión?")) {
+    if (
+      !window.confirm(
+        label === "Cambiar de cuenta"
+          ? "¿Cerrar esta sesión para ingresar con otra cuenta?"
+          : "¿Cerrar sesión?",
+      )
+    ) {
       return;
     }
 
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      window.alert("No se pudo cerrar sesión. Intentá nuevamente.");
+      return;
+    }
     leaveClub();
   }
 
@@ -446,10 +489,14 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={signOut}
-      className="mt-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground"
+      className={
+        platform
+          ? "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
+          : "mt-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-sidebar-foreground/70 transition-colors hover:text-sidebar-foreground"
+      }
     >
       <LogOut className="h-3.5 w-3.5" />
-      Cerrar sesión
+      {label}
     </button>
   );
 }

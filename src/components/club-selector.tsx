@@ -2,7 +2,7 @@ import { PlatformAdmin } from "./platform-admin";
 import { useProfessional } from "@/lib/professional-access";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Building2, Plus } from "lucide-react";
+import { ArrowRight, UserCircle, ChevronDown, Plus } from "lucide-react";
 import { LEGACY_CLUB, type Club, selectedClub, enterClub } from "@/lib/club-context";
 import { supabase } from "@/lib/supabase";
 import { SignOutButton } from "./auth-gate";
@@ -10,6 +10,7 @@ import { SignOutButton } from "./auth-gate";
 export function ClubSelector({ children }: { children: ReactNode }) {
   const access = useProfessional();
   const [admin, setAdmin] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [pending, setPending] = useState(0);
   useEffect(() => {
     if (!access?.is_superadmin || !supabase) return;
@@ -71,30 +72,60 @@ export function ClubSelector({ children }: { children: ReactNode }) {
       setBusy(false);
     }
   }
-  if (admin && access?.is_superadmin) return <PlatformAdmin onBack={() => setAdmin(false)} />;
+  if (admin && access?.is_superadmin)
+    return (
+      <div className="platform-theme bg-background text-foreground">
+        <PlatformAdmin onBack={() => setAdmin(false)} />
+      </div>
+    );
   if (selectedClub) return <>{children}</>;
   return (
-    <main className="min-h-screen bg-background px-5 py-12">
+    <main className="platform-theme min-h-screen bg-background text-foreground px-5 py-8 sm:py-12">
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="rounded-xl bg-primary p-3 text-primary-foreground">
-            <Building2 className="h-7 w-7" />
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <img src="/clubes-brand.svg" alt="" className="h-14 w-14" />
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">
+                clubes<span className="text-primary">.</span>
+              </h1>
+              <p className="text-sm text-muted-foreground">Nutrición · Deporte · Rendimiento</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-display text-3xl font-bold">Clubes</h1>
-            <p className="text-sm text-muted-foreground">Gestión nutricional deportiva</p>
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={accountOpen}
+              aria-controls="account-menu"
+              onClick={() => setAccountOpen(!accountOpen)}
+              className="flex items-center gap-2 rounded-xl border bg-card px-3 py-2.5 text-sm font-medium"
+            >
+              <UserCircle size={21} /> Mi cuenta <ChevronDown size={16} />
+            </button>
+            {accountOpen && (
+              <div
+                id="account-menu"
+                className="absolute right-0 z-20 mt-2 w-64 rounded-xl border bg-card p-2 shadow-lg"
+              >
+                <p className="border-b px-3 py-2 text-sm font-semibold">
+                  {access?.full_name || "Profesional"}
+                </p>
+                <SignOutButton platform label="Cambiar de cuenta" />
+                <SignOutButton platform />
+              </div>
+            )}
           </div>
-        </div>
+        </header>
         <p className="mb-4 font-medium">Bienvenida/o, {access?.full_name || "profesional"}</p>
         {access?.is_superadmin && (
           <button
             onClick={() => setAdmin(true)}
-            className="mb-6 flex w-full items-center gap-3 rounded-2xl border bg-card p-5 text-left"
+            className="mb-7 flex w-full items-center gap-3 rounded-2xl bg-[#102820] p-5 text-left text-white shadow-sm"
           >
-            <ShieldCheck className="h-7 w-7 text-primary" />
+            <ShieldCheck className="h-7 w-7 text-[#c6f46b]" />
             <div className="flex-1">
               <h2 className="font-bold">Administración general</h2>
-              <p className="text-sm text-muted-foreground">Solicitudes, suscripciones y accesos</p>
+              <p className="text-sm text-[#d5e6dc]">Solicitudes, suscripciones y accesos</p>
             </div>
             {pending > 0 && (
               <span className="rounded-full bg-red-600 px-3 py-1 text-sm text-white">
@@ -183,8 +214,8 @@ export function ClubSelector({ children }: { children: ReactNode }) {
             </div>
           </form>
         )}
-        <div className="mt-6">
-          <SignOutButton />
+        <div className="mt-8 max-w-48">
+          <SignOutButton platform />
         </div>
       </div>
     </main>

@@ -1,12 +1,12 @@
 {
-  "name": "San Lorenzo Área Nutricional",
-  "short_name": "Área Nutricional",
-  "description": "Área Nutricional de la Primera División de Fútbol Femenino de San Lorenzo.",
+  "name": "Clubes · Gestión nutricional deportiva",
+  "short_name": "Clubes",
+  "description": "Nutrición, deporte y rendimiento.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#18345f",
+  "background_color": "#f4f7f3",
+  "theme_color": "#102820",
   "orientation": "any",
   "icons": [
     {

@@ -1,8 +1,9 @@
-const CACHE_NAME = "clubes-v17"
+const CACHE_NAME = "clubes-v18"
 
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
+  "/clubes-brand.svg",
   "/logo-san-lorenzo.png",
   "/pwa-192x192.png",
   "/pwa-512x512.png",

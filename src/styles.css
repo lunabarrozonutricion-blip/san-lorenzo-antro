@@ -190,3 +190,27 @@
     -webkit-print-color-adjust: exact !important;
   }
 }
+
+/* Independent platform identity; club screens keep their existing colors. */
+.platform-theme {
+  --background: #f4f7f3;
+  --foreground: #102820;
+  --card: #ffffff;
+  --card-foreground: #102820;
+  --popover: #ffffff;
+  --popover-foreground: #102820;
+  --primary: #204537;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eee7;
+  --secondary-foreground: #204537;
+  --muted: #eef3ed;
+  --muted-foreground: #52665b;
+  --accent: #c6f46b;
+  --accent-foreground: #102820;
+  --border: #d9e3d9;
+  --input: #d9e3d9;
+  --ring: #204537;
+}
+.platform-theme button:focus-visible, .platform-theme a:focus-visible {
+  outline: 3px solid #204537; outline-offset: 3px;
+}

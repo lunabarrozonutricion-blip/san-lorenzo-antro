@@ -1,3 +1,4 @@
+import {authStorage} from "./session-storage";
 import { activeClub } from "./club-context";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -31,6 +32,6 @@ async function clubFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
 export const supabase: SupabaseClient | null = supabaseConfigured
   ? createClient(supabaseUrl!, supabaseKey!, {
       global: { fetch: clubFetch, headers: { "X-Client-Info": `clubes:${activeClub.id}` } },
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     })
   : null;

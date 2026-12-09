@@ -22,7 +22,7 @@ import { AuthGate } from "../components/auth-gate";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const OFFLINE_CACHE_NAME = "clubes-v17";
+const OFFLINE_CACHE_NAME = "clubes-v18";
 
 async function cacheLoadedAssets() {
   if (!("caches" in window) || !navigator.onLine) {
@@ -215,7 +215,7 @@ export const Route = createRootRouteWithContext<{
         content:
           "Seguimiento de antropometría, pesajes y nutrición deportiva por club.",
       },
-      { name: "theme-color", content: "#18345f" },
+      { name: "theme-color", content: "#102820" },
       { name: "mobile-web-app-capable", content: "yes" },
       {
         name: "apple-mobile-web-app-capable",

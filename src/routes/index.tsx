@@ -26,17 +26,17 @@ export const Route = createFileRoute("/")({
     meta: [
       {
         title:
-          "San Lorenzo Área Nutricional – Primera División Fútbol Femenino",
+          "Clubes · Gestión nutricional deportiva",
       },
       {
         name: "description",
         content:
-          "Área Nutricional de la Primera División de Fútbol Femenino de San Lorenzo.",
+          "Nutrición, deporte y rendimiento. Gestión nutricional para clubes.",
       },
       {
         property: "og:title",
         content:
-          "San Lorenzo Área Nutricional – Primera División Fútbol Femenino",
+          "Clubes · Gestión nutricional deportiva",
       },
       {
         property: "og:description",
