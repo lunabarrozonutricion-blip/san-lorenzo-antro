@@ -179,7 +179,7 @@ function Objetivos() {
   return (
     <AppLayout
       title="Objetivos"
-      subtitle="Objetivos Sum6 por período y por jugadora"
+      subtitle="Objetivos Sum6 por período y por deportista"
     >
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         <aside className="rounded-lg border border-border bg-card p-4 shadow-panel">
@@ -257,7 +257,7 @@ function Objetivos() {
                   </h2>
 
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Dejá vacío si una jugadora no tiene objetivo definido para este período.
+                    Dejá vacío si un/a deportista no tiene objetivo definido para este período.
                   </p>
                 </div>
 
@@ -274,7 +274,7 @@ function Objetivos() {
                   <thead className="bg-muted/80">
                     <tr>
                       <th className="px-4 py-3 text-left font-semibold">
-                        Jugadora
+                        Deportista
                       </th>
                       <th className="px-4 py-3 text-right font-semibold">
                         Último Sum6

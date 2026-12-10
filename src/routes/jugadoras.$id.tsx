@@ -67,7 +67,7 @@ export const Route = createFileRoute(
     meta: [
       {
         title:
-          "Ficha de jugadora – Seguimiento Antropométrico CASLA",
+          "Ficha de deportista – Seguimiento Antropométrico CASLA",
       },
       {
         name: "description",
@@ -77,12 +77,12 @@ export const Route = createFileRoute(
       {
         property: "og:title",
         content:
-          "Ficha de jugadora – Seguimiento Antropométrico CASLA",
+          "Ficha de deportista – Seguimiento Antropométrico CASLA",
       },
       {
         property: "og:description",
         content:
-          "Datos personales, último control, historial completo y evolución de la jugadora.",
+          "Datos personales, último control, historial completo y evolución del/de la deportista.",
       },
     ],
   }),
@@ -572,7 +572,7 @@ function Ficha() {
     }
     try {
       const blob = await createPlayerSummaryImage(summaryImageData());
-      const file = new File([blob], `resumen-${player?.name ?? "jugadora"}.png`, { type: "image/png" });
+      const file = new File([blob], `resumen-${player?.name ?? "deportista"}.png`, { type: "image/png" });
       if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
         toast.error("Este dispositivo no admite compartir imágenes directamente. No se descargó ningún archivo.");
         return;
@@ -699,7 +699,7 @@ function Ficha() {
     );
 
     toast.success(
-      "Jugadora eliminada",
+      "Ficha eliminada",
     );
 
     navigate({
@@ -709,9 +709,9 @@ function Ficha() {
 
   if (!player) {
     return (
-      <AppLayout title="Ficha de jugadora">
+      <AppLayout title="Ficha de deportista">
         <p className="text-sm text-muted-foreground">
-          Jugadora no encontrada.
+          No se encontró el registro.
         </p>
       </AppLayout>
     );
@@ -775,7 +775,7 @@ function Ficha() {
               </p>
 
               <h2 className="mt-1 font-display text-xl font-semibold">
-                Datos de la jugadora
+                Datos del/de la deportista
               </h2>
 
               <p className="mt-1 text-sm text-muted-foreground">
@@ -980,7 +980,7 @@ function Ficha() {
                       .value,
                   )
                 }
-                placeholder="Cualquier información general que quieras conservar sobre la jugadora..."
+                placeholder="Cualquier información general que quieras conservar sobre el/la deportista..."
                 rows={3}
                 className="w-full resize-y rounded-md border border-input bg-background py-3 pl-10 pr-3"
               />
@@ -1185,7 +1185,7 @@ function Ficha() {
 
       <section className="mt-4 rounded-xl border border-border bg-card p-4 shadow-panel">
         <div className="mb-4">
-          <p className="panel-title text-xs text-muted-foreground">Resumen de jugadora</p>
+          <p className="panel-title text-xs text-muted-foreground">Resumen de deportista</p>
           <h2 className="mt-1 font-display text-xl font-semibold">Seguimiento individual · 6 pliegues</h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

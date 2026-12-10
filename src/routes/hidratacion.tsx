@@ -795,7 +795,7 @@ function HydrationPage() {
   return (
     <AppLayout
       title="Test de hidratación"
-      subtitle="Registro por fecha, contexto y jugadora"
+      subtitle="Registro por fecha, contexto y deportista"
       actions={
         <>
           <div className="hidden items-center gap-2 sm:flex">
@@ -1065,7 +1065,7 @@ function HydrationPage() {
                       width: "22%",
                     }}
                   >
-                    Jugadora
+                    Deportista
                   </th>
 
                   <th
@@ -1173,7 +1173,7 @@ function HydrationPage() {
               </h2>
 
               <p className="mt-1 text-[9px] text-gray-600">
-                Porcentajes calculados solo sobre las jugadoras con medición.
+                Porcentajes calculados solo sobre los/las deportistas con medición.
               </p>
 
               {summary.measured >
@@ -1736,7 +1736,7 @@ function HydrationPage() {
                 <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border p-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-red-600">
-                      Jugadoras
+                      Deportistas
                     </p>
 
                     <h3 className="mt-1 font-display text-xl font-semibold">
@@ -1746,7 +1746,7 @@ function HydrationPage() {
 
                   <label className="w-full max-w-xs text-sm">
                     <span className="panel-title text-xs text-muted-foreground">
-                      Buscar jugadora
+                      Buscar deportista
                     </span>
 
                     <input
@@ -1773,7 +1773,7 @@ function HydrationPage() {
                     <thead className="bg-muted/80">
                       <tr>
                         <th className="px-4 py-3 text-left font-semibold">
-                          Jugadora
+                          Deportista
                         </th>
 
                         <th className="w-[150px] px-4 py-3 text-center font-semibold">
@@ -1949,8 +1949,8 @@ function HydrationPage() {
                   </h3>
 
                   <p className="mt-1 text-sm text-muted-foreground">
-                    El porcentaje se calcula únicamente sobre las jugadoras con un valor registrado.
-                    Las jugadoras sin medición no entran en el porcentaje.
+                    El porcentaje se calcula únicamente sobre los/las deportistas con un valor registrado.
+                    Los/las deportistas sin medición no entran en el porcentaje.
                   </p>
                 </div>
 

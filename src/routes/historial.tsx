@@ -68,7 +68,7 @@ export const Route = createFileRoute(
       {
         property: "og:description",
         content:
-          "Consultá y editá los controles registrados de cada jugadora.",
+          "Consultá y editá los controles registrados de cada deportista.",
       },
     ],
   }),
@@ -148,7 +148,7 @@ function Historial() {
   async function compartirHistorial() {
     if (!player) {
       toast.error(
-        "Seleccioná una jugadora.",
+        "Seleccioná un/a deportista.",
       );
 
       return;
@@ -264,7 +264,7 @@ function Historial() {
           ? `Historial · ${player.name}`
           : "Historial"
       }
-      subtitle="Controles antropométricos de la jugadora"
+      subtitle="Controles antropométricos del/de la deportista"
       actions={
         <Button
           type="button"
@@ -297,7 +297,7 @@ function Historial() {
       <div className="grid gap-3 rounded-lg border border-border bg-card p-4 shadow-panel sm:grid-cols-3">
         <label className="text-sm">
           <span className="panel-title text-xs text-muted-foreground">
-            Jugadora
+            Deportista
           </span>
 
           <select

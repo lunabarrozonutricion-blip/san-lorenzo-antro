@@ -15,10 +15,10 @@ import { lastControl, useControls, usePlayers } from "@/lib/hooks";
 export const Route = createFileRoute("/jugadoras/")({
   head: () => ({
     meta: [
-      { title: "Jugadoras – Seguimiento Antropométrico CASLA" },
-      { name: "description", content: "Listado de jugadoras con su último control antropométrico registrado." },
-      { property: "og:title", content: "Jugadoras – Seguimiento Antropométrico CASLA" },
-      { property: "og:description", content: "Buscá una jugadora y accedé a su ficha, historial y evolución." },
+      { title: "Deportistas – Seguimiento Antropométrico CASLA" },
+      { name: "description", content: "Listado de deportistas con su último control antropométrico registrado." },
+      { property: "og:title", content: "Deportistas – Seguimiento Antropométrico CASLA" },
+      { property: "og:description", content: "Buscá un/a deportista y accedé a su ficha, historial y evolución." },
     ],
   }),
   component: () => (
@@ -48,11 +48,11 @@ function Jugadoras() {
   }
 
   return (
-    <AppLayout title="Jugadoras">
+    <AppLayout title="Jugadoras / Jugadores">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar jugadora…" className="pl-9" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar deportista…" className="pl-9" />
         </div>
         <div className="flex gap-2">
           <Input value={nueva} onChange={(e) => setNueva(e.target.value)} placeholder="Nombre y apellido" />
@@ -99,7 +99,7 @@ function Jugadoras() {
           );
         })}
         {filtered.length === 0 && (
-          <p className="text-sm text-muted-foreground">No hay jugadoras que coincidan con la búsqueda.</p>
+          <p className="text-sm text-muted-foreground">No hay deportistas que coincidan con la búsqueda.</p>
         )}
       </div>
     </AppLayout>

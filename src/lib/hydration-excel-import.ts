@@ -43,7 +43,7 @@ export interface PreviewBlock {
 type Cell = string | number | null | undefined;
 
 const STATUS_WORDS = ["bien hidratada", "deshidratada", "hidratada"];
-const HEADER_WORDS = ["jugadora", "jugadoras", "nombre", "apellido", "valor", "pre", "post"];
+const HEADER_WORDS = ["jugadora", "jugadoras", "jugador", "jugadores", "deportista", "deportistas", "nombre", "apellido", "valor", "pre", "post"];
 
 function text(cell: Cell) {
   if (cell == null) return "";
@@ -189,9 +189,9 @@ export function buildPreview(
       const unmatched = rows.filter((r) => r.playerId == null).length;
       const invalid = rows.filter((r) => r.invalid).length;
       const dups = rows.filter((r) => r.duplicateInSheet).length;
-      if (unmatched) warnings.push(`${unmatched} nombre(s) sin jugadora existente: no se importan.`);
+      if (unmatched) warnings.push(`${unmatched} nombre(s) sin deportista existente: no se importan.`);
       if (invalid) warnings.push(`${invalid} valor(es) fuera de rango ${VALID_MIN}–${VALID_MAX}: se guardan sin valor, con el original en observación.`);
-      if (dups) warnings.push(`${dups} jugadora(s) repetida(s) en la hoja: se toma la primera.`);
+      if (dups) warnings.push(`${dups} deportistas repetidos/as en la hoja: se toma la primera.`);
       const existingTestId = findExisting(date, side, tests);
       if (existingTestId != null) warnings.push("Ya existe un test con esa fecha y contexto: no se importará.");
       blocks.push({

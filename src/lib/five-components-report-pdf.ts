@@ -1409,7 +1409,7 @@ function buildSummaryCanvas(
 
   drawText(
     context,
-    "Los cambios se interpretan junto con el contexto deportivo, nutricional y clínico de cada jugadora.",
+    "Los cambios se interpretan junto con el contexto deportivo, nutricional y clínico de cada deportista.",
     PAGE_MARGIN,
     1544,
     {

@@ -191,7 +191,7 @@ function requireMappedPlayer(
     cloudId == null
   ) {
     throw new Error(
-      `No se encontró la jugadora local ID ${localPlayerId} durante la migración.`,
+      `No se encontró el/la deportista local ID ${localPlayerId} durante la migración.`,
     );
   }
 
@@ -682,7 +682,7 @@ export async function migrateLocalDataToSupabase(
     ======================================================== */
 
     onProgress?.(
-      "Subiendo jugadoras...",
+      "Subiendo deportistas...",
     );
 
     for (

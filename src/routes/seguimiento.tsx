@@ -280,7 +280,7 @@ function SeguimientoGrupal() {
 
             <div className="grid grid-cols-2 gap-2">
               <StatCard
-                label="Jugadoras"
+                label="Deportistas"
                 value={String(
                   filteredPlayers.length,
                 )}
@@ -298,7 +298,7 @@ function SeguimientoGrupal() {
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <div className="w-full max-w-sm">
               <label className="text-xs font-semibold text-muted-foreground">
-                Buscar jugadora
+                Buscar deportista
               </label>
 
               <input
@@ -401,7 +401,7 @@ function SeguimientoGrupal() {
             {viewLimit !== "all" && (
               <p className="mt-3 text-[11px] text-muted-foreground">
                 Se muestran como máximo los últimos{" "}
-                {viewLimit} controles de cada jugadora.
+                {viewLimit} controles de cada deportista.
                 El Δ del primer control visible sigue
                 comparándose con su medición anterior,
                 aunque esa medición no esté visible.
@@ -412,7 +412,7 @@ function SeguimientoGrupal() {
           {filteredPlayers.length ===
           0 ? (
             <div className="p-8 text-center text-sm text-muted-foreground">
-              No hay jugadoras para mostrar.
+              No hay deportistas para mostrar.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -420,7 +420,7 @@ function SeguimientoGrupal() {
                 <thead className="bg-muted/80">
                   <tr>
                     <th className="sticky left-0 z-20 min-w-[190px] border-r border-border bg-muted px-4 py-3 text-left font-semibold">
-                      Jugadora
+                      Deportista
                     </th>
 
                     {Array.from({

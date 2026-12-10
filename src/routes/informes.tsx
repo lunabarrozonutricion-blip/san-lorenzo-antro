@@ -401,7 +401,7 @@ function Informes() {
             string,
             unknown
           > = {
-            Jugadora:
+            Deportista:
               player.name,
             Fecha: fmtDate(
               control.date,
@@ -472,7 +472,7 @@ function Informes() {
           ? `Informe · ${player.name}`
           : "Informe"
       }
-      subtitle="Armá un informe personalizado por jugadora"
+      subtitle="Armá un informe personalizado por deportista"
     >
       <PlayerNav
         playerId={playerId}
@@ -486,7 +486,7 @@ function Informes() {
         <div className="rounded-lg border border-border bg-card p-4 shadow-panel">
           <label className="text-sm">
             <span className="panel-title text-xs text-muted-foreground">
-              Jugadora
+              Deportista
             </span>
 
             <select

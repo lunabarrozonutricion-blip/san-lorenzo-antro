@@ -200,13 +200,13 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
       .individual-report .print-detail.no-print { display: none !important; }
     }`}</style>
     <div className="no-print mb-5 flex flex-wrap items-center gap-3">
-      <label className="text-sm font-medium" htmlFor="individual-player">Seleccionar jugadora</label>
+      <label className="text-sm font-medium" htmlFor="individual-player">Seleccionar deportista</label>
       <select id="individual-player" className="min-w-56 rounded-md border border-input bg-background px-3 py-2" value={playerId ?? ""} onChange={e=>setPlayerId(Number(e.target.value))}>
         {(players ?? []).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
       </select>
     </div>
     <div className="no-print">{!shared && playerId != null && <PlayerNav playerId={playerId} playerName={player?.name} current="informe-anual-individual" />}</div>
-    {!player || playerId == null ? <p>Seleccioná una jugadora para visualizar su informe.</p> : <div key={playerId} className="individual-report space-y-5 rounded-2xl bg-gradient-to-b from-[#EFF3FA] via-[#F7F0F2] to-[#EFF4F6] p-3 sm:p-5">
+    {!player || playerId == null ? <p>Seleccioná un/a deportista para visualizar su informe.</p> : <div key={playerId} className="individual-report space-y-5 rounded-2xl bg-gradient-to-b from-[#EFF3FA] via-[#F7F0F2] to-[#EFF4F6] p-3 sm:p-5">
       <header className="rounded-xl bg-gradient-to-r from-[#0B234A] via-[#152E58] to-[#8D1731] p-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/75">{shared?.clubName ?? activeClub.name} · {shared?.clubCategory ?? activeClub.category}</p>
         <h2 className="mt-2 text-2xl font-bold">Informe nutricional individual 2026</h2>
@@ -218,7 +218,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
         </div>
       </section>
       {!shared && <section className="no-print rounded-xl border border-[#D6DDE8] bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-[#0B234A]">Antecedentes antropométricos · 2025</h3><p className="text-sm text-muted-foreground">Opcional: solo para jugadoras con registros de la temporada anterior.</p></div><Button variant="outline" onClick={()=>setShowHistoryEditor(v=>!v)}>{showHistoryEditor?"Cerrar":"Cargar / editar valores 2025"}</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold text-[#0B234A]">Antecedentes antropométricos · 2025</h3><p className="text-sm text-muted-foreground">Opcional: solo para deportistas con registros de la temporada anterior.</p></div><Button variant="outline" onClick={()=>setShowHistoryEditor(v=>!v)}>{showHistoryEditor?"Cerrar":"Cargar / editar valores 2025"}</Button></div>
         {historyLoading&&<p className="mt-2 text-sm">Consultando antecedentes…</p>}
         {showHistoryEditor&&<div className="mt-4 space-y-3"><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Sum6 al inicio de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.initial} onChange={e=>setHistoryDraft(v=>({...v,initial:e.target.value}))}/></label><label className="text-sm">Sum6 al cierre de 2025 (mm)<input type="text" inputMode="decimal" className="mt-1 w-full rounded-md border p-2" placeholder="Sin datos" value={historyDraft.final} onChange={e=>setHistoryDraft(v=>({...v,final:e.target.value}))}/></label></div><p className="text-xs text-muted-foreground">Podés completar solo uno de los dos valores. Dejá ambos vacíos para eliminar el antecedente.</p><Button onClick={()=>void saveHistory2025()} disabled={historySaving||historyLoading}>{historySaving?"Guardando…":"Guardar valores 2025"}</Button></div>}
         {historyError&&<p role="alert" className="mt-2 text-sm text-red-700">{historyError}</p>}
@@ -365,7 +365,7 @@ export function IndividualReportView({ initialPlayer = null, sharedActions }: { 
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs"><span className="text-emerald-800">Dentro del objetivo: {Math.round(objectiveCount / hydrationRows.length * 100)}%</span><span className="text-rose-800">Orina concentrada: {Math.round(concentratedCount / hydrationRows.length * 100)}%</span></div>
           </div>
-        </> : <p className="text-sm text-muted-foreground">No hay tests de hidratación vinculados a esta jugadora en 2026.</p>}
+        </> : <p className="text-sm text-muted-foreground">No hay tests de hidratación vinculados a este/a deportista en 2026.</p>}
       </section>
       <PlayerNutritionNotes key={playerId} playerId={playerId} playerName={player.name} includeInPrint={printSelection.balance} onSaved={()=>setNotesVersion(v=>v+1)} />
       <div className="no-print">

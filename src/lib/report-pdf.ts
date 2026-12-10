@@ -57,7 +57,7 @@ function safeFileName(
       )
       .toLowerCase();
 
-  return clean || "jugadora";
+  return clean || "deportista";
 }
 
 function toWinAnsi(

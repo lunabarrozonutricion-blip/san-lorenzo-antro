@@ -703,7 +703,7 @@ function PresentacionAntropometrica() {
 
           <div className="grid gap-3 border-b border-slate-300 p-5 sm:grid-cols-2 lg:grid-cols-4">
             <InfoBox
-              label="Jugadora"
+              label="Deportista"
               value={player.name}
             />
 
@@ -1040,7 +1040,7 @@ function PresentacionAntropometrica() {
             </div>
           ) : (
             <div className="mt-5 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-600">
-              Cuando cargues una segunda antropometría completa de esta jugadora, esta sección va a mostrar automáticamente la diferencia en masa muscular, masa adiposa, Sum6, IMO y Z adiposo.
+              Cuando cargues una segunda antropometría completa de este/a deportista, esta sección va a mostrar automáticamente la diferencia en masa muscular, masa adiposa, Sum6, IMO y Z adiposo.
             </div>
           )}
         </section>

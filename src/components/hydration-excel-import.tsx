@@ -195,7 +195,7 @@ export function HydrationExcelImport({
                           <tr>
                             <th className="py-1">Fila</th>
                             <th>Excel</th>
-                            <th>Jugadora</th>
+                            <th>Deportista</th>
                             <th>Valor</th>
                             <th>Observación</th>
                           </tr>

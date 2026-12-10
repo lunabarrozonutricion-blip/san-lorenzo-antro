@@ -74,7 +74,7 @@ export function PlayerNutritionNotes({ playerId, playerName, includeInPrint = fa
       </div>
       <div className="space-y-6 p-5 no-print">
         <div className="space-y-3">
-          {loading && <p className="text-sm text-muted-foreground">Cargando balance de la jugadora...</p>}
+          {loading && <p className="text-sm text-muted-foreground">Cargando balance del/de la deportista...</p>}
           {loadFailed && <Button type="button" onClick={() => void load()}>Reintentar carga</Button>}
           {shared ? <p className="min-h-24 whitespace-pre-wrap rounded-md border border-input bg-background p-3 text-sm">{balance || "Pendiente de completar."}</p> : <><textarea key={playerId} id={`balance-${playerId}`} name={`balance-${playerId}`} autoComplete="off" disabled={loading || loadFailed || saving} rows={5} value={balance} onChange={e => setBalance(e.target.value)} placeholder="Balance de la evolución antropométrica, hábitos, objetivos alcanzados y aspectos pendientes..." className="w-full rounded-md border border-input bg-background p-3 text-sm" />
           <Button type="button" disabled={loading || loadFailed || saving || !balance.trim()} onClick={() => void save("balance", balance)}><Save className="mr-2 h-4 w-4" />Guardar balance</Button></>}

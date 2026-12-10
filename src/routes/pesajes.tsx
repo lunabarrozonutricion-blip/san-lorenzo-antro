@@ -683,7 +683,7 @@ function Pesajes() {
   const comparisonDescription =
     comparisonMode ===
     "previous"
-      ? "Último pesaje previo de cada jugadora"
+      ? "Último pesaje previo de cada deportista"
       : referenceDate
         ? `Fecha objetivo ${fmtDate(
             referenceDate,
@@ -802,7 +802,7 @@ function Pesajes() {
         }
 
         console.log(
-          "PESAJES: procesando jugadora",
+          "PESAJES: procesando deportista",
           {
             id:
               player.id,
@@ -970,7 +970,7 @@ function Pesajes() {
 
             <label className="text-sm">
               <span className="panel-title text-xs text-muted-foreground">
-                Buscar jugadora
+                Buscar deportista
               </span>
 
               <input
@@ -1112,7 +1112,7 @@ function Pesajes() {
                 )
               }
             >
-              Último pesaje de cada jugadora
+              Último pesaje de cada deportista
             </Button>
 
             <Button
@@ -1136,7 +1136,7 @@ function Pesajes() {
           {comparisonMode ===
             "previous" && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Cada jugadora se compara con su último peso real disponible,
+              Cada deportista se compara con su último peso real disponible,
               aunque haya faltado a controles intermedios.
             </p>
           )}
@@ -1193,7 +1193,7 @@ function Pesajes() {
                       referenceDate,
                     )}
                   </strong>
-                  . Si una jugadora no tiene peso ese día, se usa su pesaje
+                  . Si un/a deportista no tiene peso ese día, se usa su pesaje
                   más cercano disponible y se muestra la fecha realmente
                   utilizada.
                 </p>
@@ -1212,7 +1212,7 @@ function Pesajes() {
             <thead className="bg-muted/70">
               <tr>
                 <th className="px-4 py-3 text-left">
-                  Jugadora
+                  Deportista
                 </th>
 
                 <th className="px-4 py-3 text-right">
@@ -1441,8 +1441,8 @@ function Pesajes() {
           <strong>
             Cómo funciona:
           </strong>{" "}
-          podés comparar cada pesaje contra el último registro de cada jugadora
-          o elegir una fecha histórica como referencia. Si una jugadora faltó
+          podés comparar cada pesaje contra el último registro de cada deportista
+          o elegir una fecha histórica como referencia. Si un/a deportista faltó
           en la fecha elegida, la app utiliza automáticamente su medición más
           cercana y te indica qué fecha usó.
         </div>
@@ -1506,7 +1506,7 @@ function Pesajes() {
 
               <div className="rounded-xl border border-primary/15 bg-muted/20 px-4 py-4 text-right">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Jugadoras incluidas
+                  Deportistas incluidos/as
                 </p>
 
                 <p className="mt-1 text-2xl font-bold text-primary">
@@ -1518,7 +1518,7 @@ function Pesajes() {
             {comparisonMode ===
               "date" && (
               <p className="mt-3 text-xs text-muted-foreground">
-                Cuando una jugadora no posee un registro exactamente en la
+                Cuando un/a deportista no posee un registro exactamente en la
                 fecha seleccionada, se utiliza su pesaje más cercano disponible.
                 La fecha realmente utilizada se informa en la tabla.
               </p>
@@ -1528,7 +1528,7 @@ function Pesajes() {
               <thead>
                 <tr className="bg-primary text-primary-foreground">
                   <th className="border border-primary px-3 py-2 text-left">
-                    Jugadora
+                    Deportista
                   </th>
 
                   <th className="border border-primary px-3 py-2 text-right">
@@ -1637,7 +1637,7 @@ function Pesajes() {
                 <p className="mt-3 text-[10px] text-muted-foreground">
                   * La fecha utilizada no coincide exactamente con la fecha
                   objetivo. Se tomó el pesaje más cercano disponible para esa
-                  jugadora.
+                  deportista.
                 </p>
               )}
 

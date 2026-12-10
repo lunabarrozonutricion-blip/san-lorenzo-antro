@@ -373,7 +373,7 @@ function NuevoControl() {
   async function guardar() {
     if (!playerId) {
       toast.error(
-        "Elegí una jugadora",
+        "Elegí un/a deportista",
       );
       return;
     }
@@ -514,7 +514,7 @@ function NuevoControl() {
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-sm">
             <span className="panel-title text-xs text-muted-foreground">
-              Jugadora
+              Deportista
             </span>
 
             <select

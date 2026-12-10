@@ -117,7 +117,7 @@ function Admin() {
     <AppLayout title="Admisión online" subtitle={activeClub.name}>
       <div className="space-y-5">
         <section className="rounded-xl border bg-card p-5 space-y-3">
-          <h2 className="text-lg font-bold">Formulario para jugadoras</h2>
+          <h2 className="text-lg font-bold">Formulario para deportistas</h2>
           <p className="text-sm text-muted-foreground">
             Cada club tiene su propio enlace. Editá las preguntas, una por línea.
           </p>
@@ -242,7 +242,7 @@ function Admin() {
                     onChange={(e) => setSelected({ ...selected, [i.id]: e.target.value })}
                   >
                     <option value="">Seleccionar…</option>
-                    <option value="new">Crear nueva jugadora</option>
+                    <option value="new">Agregar deportista</option>
                     {players.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}

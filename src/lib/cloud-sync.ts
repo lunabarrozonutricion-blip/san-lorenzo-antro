@@ -789,7 +789,7 @@ export async function syncCloudToLocal(
   }
 
   onProgress?.(
-    "Descargando jugadoras...",
+    "Descargando deportistas...",
   );
   const players =
     await loadPlayers();

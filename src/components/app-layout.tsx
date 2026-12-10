@@ -31,7 +31,7 @@ export const NAV = [
   },
   {
     to: "/jugadoras",
-    label: "Jugadoras",
+    label: "Jugadoras / Jugadores",
     icon: Users,
   },
   {

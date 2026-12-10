@@ -1271,7 +1271,7 @@ function InformeGrupal() {
             string,
             unknown
           > = {
-            Jugadora:
+            Deportista:
               group.player.name,
             Fecha: fmtDate(
               control.date,
@@ -1400,7 +1400,7 @@ function InformeGrupal() {
   return (
     <AppLayout
       title="Informe grupal"
-      subtitle="Seleccioná jugadoras, controles y variables para presentar"
+      subtitle="Seleccioná deportistas, controles y variables para presentar"
     >
       <div ref={printAreaRef}>
       <div className="no-print space-y-4">
@@ -1408,7 +1408,7 @@ function InformeGrupal() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="panel-title text-xs text-muted-foreground">
-                1. Jugadoras a incluir
+                1. Deportistas a incluir
               </p>
 
 
@@ -1465,7 +1465,7 @@ function InformeGrupal() {
                 e.target.value,
               )
             }
-            placeholder="Buscar jugadora..."
+            placeholder="Buscar deportista..."
             className="mt-4 h-10 w-full rounded-md border border-input bg-background px-3 text-sm md:max-w-md"
           />
 
@@ -1628,7 +1628,7 @@ function InformeGrupal() {
           0 ? (
             <p className="mt-4 text-sm text-muted-foreground">
               Primero seleccioná
-              las jugadoras que
+              los/las deportistas que
               querés incluir.
             </p>
           ) : (
@@ -1999,7 +1999,7 @@ function InformeGrupal() {
                 <span className="text-xs text-muted-foreground">
                   Usa todas las
                   fechas cargadas de
-                  las jugadoras
+                  los/las deportistas
                   seleccionadas
                 </span>
               </span>
@@ -2108,7 +2108,7 @@ function InformeGrupal() {
 
 
                 <PrintOption
-                  label="Resumen por jugadora"
+                  label="Resumen por deportista"
                   description="Último Sum6, anterior, objetivo y diferencias"
                   checked={
                     printSections.playerSummary
@@ -2142,7 +2142,7 @@ function InformeGrupal() {
 
                 <PrintOption
                   label="Gráficos de evolución Sum6"
-                  description="Todas las fechas de las jugadoras seleccionadas"
+                  description="Todas las fechas de los deportistas seleccionados"
                   checked={
                     printSections.charts
                   }
@@ -2281,11 +2281,11 @@ function InformeGrupal() {
             rojo &gt;90 mm.
             Septiembre:{" "}
             {septemberMeasured}{" "}
-            jugadoras con medición cargada. Octubre:{" "}
+            deportistas con medición cargada. Octubre:{" "}
             {groupSummaryRows.filter(row => row.october !== null).length}{" "}
-            jugadoras con medición cargada. Noviembre:{" "}
+            deportistas con medición cargada. Noviembre:{" "}
             {groupSummaryRows.filter(row => row.november !== null).length}{" "}
-            jugadoras con medición cargada.
+            deportistas con medición cargada.
           </p>
         </div>
 
@@ -2305,7 +2305,7 @@ function InformeGrupal() {
             <thead className="bg-muted/80">
               <tr>
                 <th className="px-3 py-3 text-left font-semibold">
-                  Jugadora
+                  Deportista
                 </th>
 
 
@@ -2482,7 +2482,7 @@ function InformeGrupal() {
             <p className="mt-1 text-xs text-muted-foreground">
               Los porcentajes se
               calculan sobre las
-              jugadoras con
+              deportistas con
               medición disponible
               en cada período.
             </p>
@@ -2518,7 +2518,7 @@ function InformeGrupal() {
 
             <h2 className="mt-1 font-display text-2xl font-semibold">
               Resumen por
-              jugadora
+              deportista
             </h2>
           </div>
 
@@ -2730,7 +2730,7 @@ function InformeGrupal() {
                 {
                   reportGroups.length
                 }{" "}
-                jugadoras ·{" "}
+                deportistas ·{" "}
                 {
                   selectedControlIds.length
                 }{" "}
@@ -2745,7 +2745,7 @@ function InformeGrupal() {
                 seleccionado
                 inmediatamente
                 anterior de cada
-                jugadora.
+                deportista.
               </p>
             </>
           )}
@@ -2754,10 +2754,10 @@ function InformeGrupal() {
 
         {selectedPlayers.length ===
         0 ? (
-          <Empty text="Seleccioná las jugadoras que querés incluir." />
+          <Empty text="Seleccioná los/las deportistas que querés incluir." />
         ) : selectedControlIds.length ===
           0 ? (
-          <Empty text="Seleccioná los controles de cada jugadora que querés comparar." />
+          <Empty text="Seleccioná los controles de cada deportista que querés comparar." />
         ) : selectedMetrics.length ===
           0 ? (
           <Empty text="Seleccioná al menos una variable." />
@@ -2767,7 +2767,7 @@ function InformeGrupal() {
               <thead className="bg-muted/80">
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold">
-                    Jugadora
+                    Deportista
                   </th>
 
 
@@ -2985,7 +2985,7 @@ function InformeGrupal() {
 
             <h2 className="mt-1 font-display text-2xl font-semibold">
               Gráficos de las
-              jugadoras
+              deportistas
               seleccionadas
             </h2>
 
@@ -2995,7 +2995,7 @@ function InformeGrupal() {
               muestra todos los
               controles con Sum6
               cargado de la
-              jugadora,
+              deportista,
               independientemente
               de las fechas que
               tildaste para la

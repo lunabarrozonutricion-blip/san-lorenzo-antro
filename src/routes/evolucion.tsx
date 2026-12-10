@@ -364,7 +364,7 @@ function Evolucion() {
           ? `Evolución · ${player.name}`
           : "Evolución"
       }
-      subtitle="Seguimiento temporal por jugadora y variable"
+      subtitle="Seguimiento temporal por deportista y variable"
       actions={
         <Button
           type="button"
@@ -399,7 +399,7 @@ function Evolucion() {
         <div className="grid gap-4 md:grid-cols-2">
           <label className="text-sm">
             <span className="panel-title text-xs text-muted-foreground">
-              Jugadora
+              Deportista
             </span>
 
             <select

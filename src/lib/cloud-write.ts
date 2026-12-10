@@ -180,7 +180,7 @@ export async function cloudUpsertPlayer(
 
   if (!data) {
     throw new Error(
-      "La jugadora no existe en Supabase.",
+      "El/la deportista no existe en Supabase.",
     );
   }
 

@@ -198,7 +198,7 @@ function CincoComponentes() {
           <FlaskConical className="mx-auto h-9 w-9 text-muted-foreground" />
 
           <h2 className="mt-3 font-display text-lg font-semibold">
-            Seleccioná una jugadora
+            Seleccioná un/a deportista
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
@@ -206,7 +206,7 @@ function CincoComponentes() {
             componentes se consultan
             dentro de la ficha
             individual de cada
-            jugadora.
+            deportista.
           </p>
         </div>
       </AppLayout>
@@ -220,7 +220,7 @@ function CincoComponentes() {
         subtitle="Antropometría completa · Kerr"
       >
         <p className="text-sm text-muted-foreground">
-          Cargando jugadora…
+          Cargando deportista…
         </p>
       </AppLayout>
     );

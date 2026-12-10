@@ -28,7 +28,7 @@ export async function createFinesImage(rows: FineImageRow[], total: string): Pro
   ctx.fillStyle="#64748b";ctx.font="17px Arial";
   ctx.fillText("Sumatoria de seis pliegues · Seguimiento individual",width/2,227);
   const xs=[35,250,400,555,710,850,1045,1160];
-  const headers=["Jugadora","Sum6 sept.","Objetivo oct.","Sum6 oct.","Δ (mm)","Multa","Estado","Observación"];
+  const headers=["Deportista","Sum6 sept.","Objetivo oct.","Sum6 oct.","Δ (mm)","Multa","Estado","Observación"];
   ctx.fillStyle=clubReportPrimary("#0b234a");ctx.fillRect(25,265,1450,54);
   ctx.textAlign="left";ctx.font="bold 17px Arial";ctx.fillStyle="#fff";
   headers.forEach((h,i)=>ctx.fillText(h,xs[i],292));

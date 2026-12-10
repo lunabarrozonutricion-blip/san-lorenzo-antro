@@ -532,7 +532,7 @@ function commitImportedMeasure(
       !nameCompatible
     ) {
       toast.error(
-        "El nombre del Excel no coincide con la jugadora seleccionada.",
+        "El nombre del Excel no coincide con el/la deportista seleccionado/a.",
       );
 
       return;
@@ -657,7 +657,7 @@ function commitImportedMeasure(
       <AppLayout title="Importar Antropogims">
         <p className="text-sm text-muted-foreground">
           No se seleccionó una
-          jugadora.
+          deportista.
         </p>
       </AppLayout>
     );
@@ -667,7 +667,7 @@ function commitImportedMeasure(
     return (
       <AppLayout title="Importar Antropogims">
         <p className="text-sm text-muted-foreground">
-          Cargando jugadora…
+          Cargando deportista…
         </p>
       </AppLayout>
     );
@@ -785,7 +785,7 @@ function commitImportedMeasure(
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <InfoCard
-                label="Jugadora seleccionada"
+                label="Deportista"
                 value={
                   player.name
                 }
@@ -868,7 +868,7 @@ function commitImportedMeasure(
                 <div>
                   <p className="font-semibold">
                     Revisá la
-                    jugadora
+                    deportista
                   </p>
 
                   <p className="mt-1">

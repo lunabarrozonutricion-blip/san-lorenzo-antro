@@ -617,7 +617,7 @@ function drawTable(
 
   const headers = [
     {
-      text: "Jugadora",
+      text: "Deportista",
       x:
         columnX[0] +
         12,
@@ -903,7 +903,7 @@ function drawSummary(
 
   drawText(
     context,
-    "Porcentajes calculados solo sobre las jugadoras con medición.",
+    "Porcentajes calculados solo sobre los/las deportistas con medición.",
     LEFT,
     startY + 27,
     {

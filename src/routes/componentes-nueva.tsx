@@ -368,7 +368,7 @@ function NuevaAntropometria() {
 
   /*
    * Traemos todas las antropometrías
-   * completas previas de la jugadora.
+   * completas previas del/de la deportista.
    *
    * No se completa ningún dato
    * automáticamente.
@@ -397,7 +397,7 @@ function NuevaAntropometria() {
     );
 
   /*
-   * Controles habituales de la jugadora.
+   * Controles habituales del/de la deportista.
    * Acá pueden existir controles de pliegues
    * más recientes que el último 5 componentes.
    */
@@ -744,7 +744,7 @@ function NuevaAntropometria() {
       <AppLayout title="Nueva evaluación">
         <p className="text-sm text-muted-foreground">
           No se seleccionó una
-          jugadora.
+          deportista.
         </p>
       </AppLayout>
     );
@@ -754,7 +754,7 @@ function NuevaAntropometria() {
     return (
       <AppLayout title="Nueva evaluación">
         <p className="text-sm text-muted-foreground">
-          Cargando jugadora…
+          Cargando deportista…
         </p>
       </AppLayout>
     );
@@ -877,7 +877,7 @@ function NuevaAntropometria() {
                 ? `Nacimiento: ${fmtDate(
                     player.birthDate,
                   )}`
-                : "La jugadora no tiene fecha de nacimiento cargada."}
+                : "El/la deportista no tiene fecha de nacimiento cargada."}
             </p>
           </div>
 

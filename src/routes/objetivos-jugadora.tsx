@@ -117,7 +117,7 @@ function ObjetivosJugadora() {
       <AppLayout title="Objetivos">
         <p className="text-sm text-muted-foreground">
           No se seleccionó una
-          jugadora.
+          deportista.
         </p>
       </AppLayout>
     );
@@ -127,7 +127,7 @@ function ObjetivosJugadora() {
     return (
       <AppLayout title="Objetivos">
         <p className="text-sm text-muted-foreground">
-          Cargando jugadora…
+          Cargando deportista…
         </p>
       </AppLayout>
     );
@@ -262,7 +262,7 @@ function ObjetivosJugadora() {
           </div>
         ) : (
           <div className="p-8 text-center text-sm text-muted-foreground">
-            Esta jugadora todavía
+            Este/a deportista todavía
             no tiene objetivos
             cargados.
           </div>

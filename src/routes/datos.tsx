@@ -104,7 +104,7 @@ function Datos() {
       window.confirm(
         `Vas a reemplazar la base actual por los datos de "${file.name}".\n\n` +
           `Actualmente hay:\n` +
-          `• ${players?.length ?? 0} jugadoras\n` +
+          `• ${players?.length ?? 0} deportistas\n` +
           `• ${controls?.length ?? 0} controles\n` +
           `• ${weightRecords?.length ?? 0} pesajes\n` +
           `• ${objectivePeriods?.length ?? 0} períodos de objetivos\n` +
@@ -133,7 +133,7 @@ function Datos() {
 
       window.alert(
         `Importación terminada correctamente.\n\n` +
-          `Jugadoras: ${result.players}\n` +
+          `Deportistas: ${result.players}\n` +
           `Controles: ${result.controls}\n` +
           `Pesajes: ${result.weightRecords}\n` +
           `Objetivos: ${result.objectivePeriods}\n` +
@@ -167,8 +167,8 @@ function Datos() {
     const confirmar =
       window.confirm(
         `Vas a importar el historial de pesajes desde "${file.name}".\n\n` +
-          `Esto NO borra tus jugadoras ni los controles antropométricos.\n\n` +
-          `Los pesajes ya existentes para la misma jugadora y fecha se actualizarán.\n\n` +
+          `Esto NO borra tus deportistas ni los controles antropométricos.\n\n` +
+          `Los pesajes ya existentes para el mismo deportista y fecha se actualizarán.\n\n` +
           `¿Querés continuar?`,
       );
 
@@ -205,7 +205,7 @@ function Datos() {
         0
       ) {
         message +=
-          `\n\nJugadoras no encontradas:\n` +
+          `\n\nDeportistas no encontrados/as:\n` +
           result.unmatched.join(
             "\n",
           );
@@ -262,7 +262,7 @@ function Datos() {
       window.confirm(
         `Vas a copiar la base local completa a Supabase.\n\n` +
           `Se van a subir:\n` +
-          `• ${players?.length ?? 0} jugadoras\n` +
+          `• ${players?.length ?? 0} deportistas\n` +
           `• ${controls?.length ?? 0} controles\n` +
           `• ${weightRecords?.length ?? 0} pesajes\n` +
           `• ${objectivePeriods?.length ?? 0} períodos de objetivos\n` +
@@ -298,7 +298,7 @@ function Datos() {
 
       window.alert(
         `Datos subidos correctamente a Supabase.\n\n` +
-          `Jugadoras: ${result.players}\n` +
+          `Deportistas: ${result.players}\n` +
           `Controles: ${result.controls}\n` +
           `Pesajes: ${result.weightRecords}\n` +
           `Objetivos: ${result.objectivePeriods}\n` +
@@ -344,7 +344,7 @@ function Datos() {
           <div className="mt-4 grid gap-3">
             <div className="rounded-md bg-muted p-3">
               <p className="panel-title text-xs text-muted-foreground">
-                Jugadoras
+                Deportistas
               </p>
 
               <p className="numeric mt-1 text-2xl font-bold">
@@ -472,7 +472,7 @@ function Datos() {
           </h2>
 
           <p className="mt-2 text-sm text-muted-foreground">
-            Agrega el historial de pesajes sin borrar las jugadoras ni los controles antropométricos.
+            Agrega el historial de pesajes sin borrar los/las deportistas ni los controles antropométricos.
           </p>
 
           <input
@@ -511,7 +511,7 @@ function Datos() {
           </Button>
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Si una jugadora y fecha ya existen, ese registro se actualiza.
+            Si un/a deportista y fecha ya existen, ese registro se actualiza.
           </p>
         </div>
       </div>
@@ -524,7 +524,7 @@ function Datos() {
         </h2>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          El Backup JSON guarda una copia completa de la base local: jugadoras, controles antropométricos, pesajes, objetivos, tests de hidratación y antropometrías completas de 5 componentes.
+          El Backup JSON guarda una copia completa de la base local: deportistas, controles antropométricos, pesajes, objetivos, tests de hidratación y antropometrías completas de 5 componentes.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">

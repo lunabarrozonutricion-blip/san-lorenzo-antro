@@ -513,7 +513,7 @@ function buildPage({
     const cards = [
       {
         label:
-          "Jugadoras",
+          "Deportistas",
         value:
           String(
             input.rows.length,
@@ -618,7 +618,7 @@ function buildPage({
   ];
 
   const headers = [
-    "Jugadora",
+    "Deportista",
     "Último Sum6",
     "Objetivo",
     "Δ vs objetivo",

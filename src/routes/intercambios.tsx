@@ -1061,7 +1061,7 @@ function ExchangePlansPage() {
     ]);
 
   /*
-   * Si la ficha de la jugadora no tiene
+   * Si la ficha del/de la deportista no tiene
    * fecha de nacimiento, usamos la más
    * reciente cargada en una antropometría
    * completa.
@@ -1097,7 +1097,7 @@ function ExchangePlansPage() {
 
   /*
    * Persistimos el respaldo una sola vez
-   * por jugadora, sin pisar un valor
+   * por deportista, sin pisar un valor
    * existente.
    */
   const persistedBirthDateFor =
@@ -2010,7 +2010,7 @@ function ExchangePlansPage() {
             </p>
 
             <h2 className="mt-1 font-display text-2xl font-semibold">
-              Datos de la jugadora
+              Datos del/de la deportista
             </h2>
 
             <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
@@ -2026,7 +2026,7 @@ function ExchangePlansPage() {
               <div className="relative">
                 <label className="text-sm">
                   <span className="panel-title text-xs text-muted-foreground">
-                    Jugadora
+                    Deportista
                   </span>
 
                   <div className="relative mt-1">
@@ -2185,7 +2185,7 @@ function ExchangePlansPage() {
             <UserRound className="mx-auto h-9 w-9 text-muted-foreground" />
 
             <h3 className="mt-3 font-display text-lg font-semibold">
-              Elegí una jugadora
+              Elegí un/a deportista
             </h3>
 
             <p className="mt-1 text-sm text-muted-foreground">
@@ -2210,7 +2210,7 @@ function ExchangePlansPage() {
                       )
                     : "Sin dato"
                 }
-                note="Ficha de la jugadora"
+                note="Ficha del/de la deportista"
               />
 
               <InfoCard
@@ -2281,7 +2281,7 @@ function ExchangePlansPage() {
                     </h3>
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Se guardan por jugadora y fecha. Elegí uno para volver a abrirlo y editarlo.
+                    Se guardan por deportista y fecha. Elegí uno para volver a abrirlo y editarlo.
                   </p>
                 </div>
 
@@ -2292,7 +2292,7 @@ function ExchangePlansPage() {
 
               {playerSavedPlans.length === 0 ? (
                 <div className="mt-4 rounded-lg border border-dashed border-border bg-muted/20 px-4 py-5 text-center text-sm text-muted-foreground">
-                  Todavía no hay planes guardados para esta jugadora.
+                  Todavía no hay planes guardados para este/a deportista.
                 </div>
               ) : (
                 <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -2990,7 +2990,7 @@ function ExchangePlansPage() {
             <section className="rounded-xl border border-border bg-card p-5 shadow-panel">
               <SectionTitle
                 icon={Utensils}
-                eyebrow="Plan para la jugadora"
+                eyebrow="Plan para el/la deportista"
                 title="Distribución diaria"
                 description="Armá cada comida con desplegables. La app controla que lo distribuido coincida con los intercambios que definiste arriba."
               />
@@ -3242,7 +3242,7 @@ function ExchangePlansPage() {
               </div>
 
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                La guía visual es pública y no muestra datos de jugadoras, así que podés mandar el enlace directamente por WhatsApp.
+                La guía visual es pública y no muestra datos de deportistas, así que podés mandar el enlace directamente por WhatsApp.
               </p>
 
               <div className="mt-5 grid gap-3 md:grid-cols-2">

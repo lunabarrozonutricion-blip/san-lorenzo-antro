@@ -105,13 +105,13 @@ function Comparativa() {
   return (
     <AppLayout
       title="Comparativa"
-      subtitle="Compará dos controles de una misma jugadora"
+      subtitle="Compará dos controles de un mismo deportista"
     >
       <div className="rounded-lg border border-border bg-card p-4 shadow-panel">
         <div className="grid gap-4 md:grid-cols-3">
           <label className="text-sm">
             <span className="panel-title text-xs text-muted-foreground">
-              Jugadora
+              Deportista
             </span>
 
             <select
@@ -195,7 +195,7 @@ function Comparativa() {
       {!controls || controls.length < 2 ? (
         <div className="mt-4 rounded-lg border border-border bg-card p-6 text-center shadow-panel">
           <p className="font-semibold">
-            Esta jugadora necesita al menos dos controles.
+            Este/a deportista necesita al menos dos controles.
           </p>
 
           <p className="mt-1 text-sm text-muted-foreground">
@@ -287,7 +287,7 @@ function Comparativa() {
           <BloqueMejor2025 best={best2025} actual={a} />
         ) : (
           <p className="mt-4 text-sm text-muted-foreground">
-            Sin referencia 2025 cargada para esta jugadora.
+            Sin referencia 2025 cargada para este/a deportista.
           </p>
         )
       ) : null}

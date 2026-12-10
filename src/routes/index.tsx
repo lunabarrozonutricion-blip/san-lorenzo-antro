@@ -58,7 +58,7 @@ const TILES = [
   { to: "/admision", label: "Admisión online", desc: "Formulario y nuevas admisiones", icon: ClipboardPlus },
   {
     to: "/jugadoras",
-    label: "Jugadoras",
+    label: "Jugadoras / Jugadores",
     desc: "Fichas y último control",
     icon: Users,
   },
@@ -256,7 +256,7 @@ function Inicio() {
       {/* Estadísticas */}
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat
-          label="Jugadoras"
+          label="Jugadoras / Jugadores"
           value={
             players
               ? String(players.length)
