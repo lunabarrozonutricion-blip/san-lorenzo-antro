@@ -301,7 +301,7 @@ function PrintHeader({
 
         <div className="min-w-0 flex-1">
           <p className="print-club-name">
-            SAN LORENZO · FÚTBOL FEMENINO
+            {[activeClub.name, activeClub.category].filter(Boolean).join(" · ").toUpperCase()}
           </p>
 
           <h1 className="print-main-title">
