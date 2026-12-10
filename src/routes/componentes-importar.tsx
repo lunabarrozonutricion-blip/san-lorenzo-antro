@@ -529,16 +529,6 @@ function commitImportedMeasure(
     }
 
     if (
-      !nameCompatible
-    ) {
-      toast.error(
-        "El nombre del Excel no coincide con el/la deportista seleccionado/a.",
-      );
-
-      return;
-    }
-
-    if (
       parsed.sex ===
       "unspecified"
     ) {
@@ -750,7 +740,7 @@ function commitImportedMeasure(
         </div>
 
         {parseError && (
-          <div className="mt-3 flex gap-2 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
+          <div className="mt-3 flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
 
             <p>
@@ -799,16 +789,10 @@ function commitImportedMeasure(
                 }
               />
 
-              <InfoCard
-                label="Fecha"
-                value={
-                  parsed.date
-                    ? fmtDate(
-                        parsed.date,
-                      )
-                    : "No detectada"
-                }
-              />
+              <label className="rounded-md border border-border bg-background p-3 text-xs font-semibold uppercase text-muted-foreground">
+                Fecha de evaluación
+                <Input type="date" className="mt-1 text-sm text-foreground" value={parsed.date ?? ""} onChange={(e) => setParsed({ ...parsed, date: e.target.value || null, ageYears: null })} />
+              </label>
 
               <InfoCard
                 label="Edad decimal"
@@ -823,28 +807,23 @@ function commitImportedMeasure(
                 }
               />
 
-              <InfoCard
-                label="Nacimiento"
-                value={
-                  effectiveBirthDate
-                    ? fmtDate(
-                        effectiveBirthDate,
-                      )
-                    : "—"
-                }
-              />
+              <label className="rounded-md border border-border bg-background p-3 text-xs font-semibold uppercase text-muted-foreground">
+                Nacimiento
+                <Input type="date" className="mt-1 text-sm text-foreground" value={effectiveBirthDate ?? ""} onChange={(e) => setParsed({ ...parsed, birthDate: e.target.value || null, ageYears: null })} />
+              </label>
 
-              <InfoCard
-                label="N.º medición"
-                value={
-                  parsed.measurementNumber !=
-                  null
-                    ? String(
-                        parsed.measurementNumber,
-                      )
-                    : "—"
-                }
-              />
+              <label className="rounded-md border border-border bg-background p-3 text-xs font-semibold uppercase text-muted-foreground">
+                N.º medición
+                <Input type="number" min="1" step="1" className="mt-1 text-sm text-foreground" value={parsed.measurementNumber ?? ""} onChange={(e) => setParsed({ ...parsed, measurementNumber: e.target.value ? Number(e.target.value) : null })} />
+              </label>
+              <label className="rounded-md border border-border bg-background p-3 text-xs font-semibold uppercase text-muted-foreground">
+                Sexo
+                <select className="mt-1 block w-full rounded-md border border-border bg-background p-2 text-sm text-foreground" value={parsed.sex} onChange={(e) => setParsed({ ...parsed, sex: e.target.value as ParsedAntropogims["sex"] })}>
+                  <option value="unspecified">No especificado</option>
+                  <option value="female">Femenino</option>
+                  <option value="male">Masculino</option>
+                </select>
+              </label>
 
               <InfoCard
                 label="Mediciones detectadas"
@@ -867,8 +846,7 @@ function commitImportedMeasure(
 
                 <div>
                   <p className="font-semibold">
-                    Revisá la
-                    deportista
+                    Recordatorio: revisá el nombre
                   </p>
 
                   <p className="mt-1">
@@ -882,7 +860,7 @@ function commitImportedMeasure(
                     <strong>
                       {player.name}
                     </strong>
-                    .
+                    . Podés editar los datos y guardar igualmente en esta ficha.
                   </p>
                 </div>
               </div>
@@ -894,7 +872,7 @@ function commitImportedMeasure(
 
                 <p>
                   La fecha de
-                  nacimiento del Excel
+                  nacimiento de la evaluación
                   (
                   {fmtDate(
                     parsed.birthDate!,
@@ -907,7 +885,7 @@ function commitImportedMeasure(
                   )}
                   ). Para esta
                   evaluación se usará
-                  la del Excel.
+                  la que figura arriba. Podés corregirla antes de guardar.
                 </p>
               </div>
             )}
@@ -1316,7 +1294,6 @@ onBlur={(event) =>
                 disabled={
                   saving ||
                   !parsed.date ||
-                  !nameCompatible ||
                   parsed.sex ===
                     "unspecified" ||
                   missing.length > 0
