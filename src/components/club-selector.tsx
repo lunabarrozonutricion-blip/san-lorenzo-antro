@@ -116,7 +116,7 @@ export function ClubSelector({ children }: { children: ReactNode }) {
       const result = editing
         ? await supabase
             .from("clubs")
-            .update(branding)
+            .update({ ...branding, name: club.name, category: club.category })
             .eq("id", editing.id)
             .eq("owner_id", auth.user.id)
             .select("id")
@@ -263,7 +263,6 @@ export function ClubSelector({ children }: { children: ReactNode }) {
               Nombre
               <input
                 required
-                readOnly={!!editing}
                 maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -273,7 +272,6 @@ export function ClubSelector({ children }: { children: ReactNode }) {
             <label className="block text-sm">
               Categoría o deporte
               <input
-                readOnly={!!editing}
                 maxLength={120}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
