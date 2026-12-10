@@ -1,6 +1,6 @@
 import { useProfessional } from "@/lib/professional-access";
 import { supabase } from "@/lib/supabase";
-import { activeClub, clubLogo, clubStorageKey, leaveClub } from "@/lib/club-context";
+import { activeClub, clubLogo, clubStorageKey, leaveClub, defaultColors, clubBanner, isLegacyClub } from "@/lib/club-context";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -113,6 +113,9 @@ const TILES = [
 ] as const;
 
 function Inicio() {
+  const colors = defaultColors(activeClub);
+  const customBanner = !isLegacyClub || activeClub.primary_color || activeClub.secondary_color ? clubBanner(colors.primary_color, colors.secondary_color) : undefined;
+  const lightBanner = customBanner?.color === "#111827";
   const professional = useProfessional();
   const professionalName = professional?.full_name?.trim();
   const professionalLabel = professionalName ? (/^lic\./i.test(professionalName) ? professionalName : `Lic. ${professionalName}`) : "Profesional de nutrición";
@@ -161,13 +164,13 @@ function Inicio() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-5 py-8">
         <div className="animate-in w-full max-w-3xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl fade-in zoom-in-95 duration-700">
-          <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent px-6 py-10 text-white sm:px-12 sm:py-14">
-            <button type="button" onClick={leaveClub} className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold text-white hover:bg-white/25" aria-label="Volver a Mis clubes"><ArrowLeft className="h-5 w-5" /> Mis clubes</button>
+          <div style={customBanner} className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-accent px-6 py-10 text-white sm:px-12 sm:py-14">
+            <button type="button" onClick={leaveClub} className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-lg bg-background/90 px-3 py-2 text-sm font-semibold text-foreground hover:bg-background" aria-label="Volver a Mis clubes"><ArrowLeft className="h-5 w-5" /> Mis clubes</button>
             {/* Decoración suave de fondo */}
             <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/5" />
             <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/5" />
 
-            <div className="relative flex flex-col items-center text-center">
+            <div className={`relative flex flex-col items-center text-center ${lightBanner ? "rounded-3xl bg-white/95 p-5" : ""}`}>
               {/* Escudo */}
               <div className="animate-in flex h-36 w-36 items-center justify-center rounded-3xl bg-white p-4 shadow-xl fade-in zoom-in-90 duration-700 sm:h-40 sm:w-40">
                 <img
@@ -177,25 +180,25 @@ function Inicio() {
                 />
               </div>
 
-              <p className="mt-7 text-xs font-semibold uppercase tracking-[0.25em] text-white/70">
+              <p className="mt-7 text-xs font-semibold uppercase tracking-[0.25em] opacity-80">
                 {activeClub.name}
               </p>
 
-              <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-wide text-white sm:text-5xl">
+              <h1 className="mt-3 font-display text-3xl font-bold uppercase tracking-wide sm:text-5xl">
                 {activeClub.name} Área Nutricional
               </h1>
 
-              <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-white/30" />
+              <div className="mx-auto mt-4 h-1 w-24 rounded-full bg-current opacity-30" />
 
-              <p className="mt-5 text-base font-semibold text-white sm:text-lg">
+              <p className="mt-5 text-base font-semibold sm:text-lg">
                 {activeClub.category}
               </p>
 
-              <p className="mt-1 text-sm text-white/80 sm:text-base">
+              <p className="mt-1 text-sm opacity-80 sm:text-base">
                 {professionalLabel}
               </p>
 
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/65">
+              <p className="mt-5 max-w-xl text-sm leading-relaxed opacity-80">
                 Seguimiento nutricional, antropométrico,
                 pesajes, evolución e informes del plantel.
               </p>
@@ -212,8 +215,8 @@ function Inicio() {
 
           {/* Franja CASLA */}
           <div className="flex h-2">
-            <div className="w-1/2 bg-primary" />
-            <div className="w-1/2 bg-accent" />
+            <div style={customBanner ? {background:colors.primary_color} : undefined} className="w-1/2 bg-primary" />
+            <div style={customBanner ? {background:colors.secondary_color} : undefined} className="w-1/2 bg-accent" />
           </div>
         </div>
       </div>
@@ -224,7 +227,7 @@ function Inicio() {
     <AppLayout title="Inicio">
       {/* Encabezado del panel */}
       <div className="mb-5 overflow-hidden rounded-xl border border-border bg-card shadow-panel">
-        <div className="flex flex-col items-center gap-4 bg-gradient-to-r from-primary to-accent px-6 py-5 text-center text-white sm:flex-row sm:text-left">
+        <div style={customBanner} className="flex flex-col items-center gap-4 bg-gradient-to-r from-primary to-accent px-6 py-5 text-center text-white sm:flex-row sm:text-left">
           <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow">
             <img
               src={clubLogo}
@@ -233,8 +236,8 @@ function Inicio() {
             />
           </div>
 
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
+          <div className={lightBanner ? "rounded-lg bg-white/95 p-3" : undefined}>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">
               {activeClub.name}
             </p>
 
@@ -242,11 +245,11 @@ function Inicio() {
               {activeClub.name} Área Nutricional
             </h2>
 
-            <p className="mt-1 text-sm font-semibold text-white/90">
+            <p className="mt-1 text-sm font-semibold opacity-80">
               {activeClub.category}
             </p>
 
-            <p className="mt-1 text-sm text-white/70">
+            <p className="mt-1 text-sm opacity-80">
               {professionalLabel}
             </p>
           </div>
