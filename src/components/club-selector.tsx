@@ -346,7 +346,7 @@ export function ClubSelector({ children }: { children: ReactNode }) {
                 Vista previa · Los colores se respetan y el texto se adapta automáticamente.
               </p>
               <div
-                className="flex items-center gap-4 rounded-xl border p-5 pr-[20%]"
+                className="flex items-center gap-4 rounded-xl border p-5"
                 style={clubBanner(primary, secondary)}
               >
                 <img
@@ -354,7 +354,7 @@ export function ClubSelector({ children }: { children: ReactNode }) {
                   alt=""
                   className="h-16 w-16 rounded-lg bg-white p-2 object-contain"
                 />
-                <div>
+                <div className={clubBanner(primary, secondary).color === "#111827" ? "rounded-lg bg-white/95 p-3" : undefined}>
                   <p className="text-xs uppercase tracking-widest">{name || "Mi club"}</p>
                   <p className="text-xl font-bold">Área nutricional</p>
                   <p className="text-sm">{category || "Nutrición deportiva"}</p>
