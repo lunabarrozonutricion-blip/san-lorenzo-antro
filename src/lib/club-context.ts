@@ -26,6 +26,16 @@ export function readableColor(hex: string) {
   while (luminance() > 0.18) rgb = rgb.map((n) => Math.floor(n * 0.94));
   return "#" + rgb.map((n) => n.toString(16).padStart(2, "0")).join("");
 }
+// Brand surfaces use exact chosen colors; functional tokens remain contrast-safe.
+export function clubBanner(primary: string, secondary: string) {
+  const light = (hex: string) => readableColor(hex.toLowerCase()) !== hex.toLowerCase();
+  const pLight = light(primary), aLight = light(secondary);
+  if (pLight || aLight) {
+    // Keep the text area on one solid, legible color, with the second color as a stripe.
+    return { background: `linear-gradient(105deg, ${primary} 0%, ${primary} 82%, ${secondary} 82%, ${secondary} 100%)`, color: pLight ? "#111827" : "#ffffff" };
+  }
+  return { background: `linear-gradient(110deg, ${primary}, ${secondary})`, color: "#ffffff" };
+}
 export function applyClubTheme(club: Club) {
   if (club.id === LEGACY_CLUB.id && !club.primary_color && !club.secondary_color) return () => {};
   const colors = defaultColors(club);
