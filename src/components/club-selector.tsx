@@ -9,7 +9,7 @@ import {
   enterClub,
   getClubLogo,
   defaultColors,
-  readableColor,
+  clubBanner,
   applyClubTheme,
 } from "@/lib/club-context";
 import { supabase } from "@/lib/supabase";
@@ -345,13 +345,11 @@ export function ClubSelector({ children }: { children: ReactNode }) {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Vista previa · Los tonos claros se ajustan para mantener el texto legible.
+                Vista previa · Los colores se respetan y el texto se adapta automáticamente.
               </p>
               <div
-                className="flex items-center gap-4 rounded-xl p-5 text-white"
-                style={{
-                  background: `linear-gradient(110deg, ${readableColor(primary)}, ${readableColor(secondary)})`,
-                }}
+                className="flex items-center gap-4 rounded-xl border p-5 pr-[20%]"
+                style={clubBanner(primary, secondary)}
               >
                 <img
                   src={getClubLogo({ id: editing?.id ?? "", name, category, logo_data: logo })}
