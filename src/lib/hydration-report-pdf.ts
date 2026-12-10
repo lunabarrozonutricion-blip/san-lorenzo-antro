@@ -424,7 +424,7 @@ function drawHeader(
 
   drawText(
     context,
-    "SAN LORENZO · FÚTBOL FEMENINO",
+    [activeClub.name, activeClub.category].filter(Boolean).join(" · ").toUpperCase(),
     LEFT + 108,
     77,
     {
